@@ -13,4 +13,104 @@ County: Iran, Islamic Republic of
 
 Loading data
 ```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+acled_df = pd.read_csv('ACLED Data_2026-11-29_event_date_from_1997-01-01_event_date_to_2026-11-29.csv')
+print(acled_df.head())  
+
 ```
+
+```{python}
+
+country_table = (
+    acled_df.value_counts(['country'])
+    .reset_index(name='count')
+)
+
+country_table
+```
+
+```{python}
+
+# convert week to datetime 
+acled_df['week'] = pd.to_datetime(acled_df['week'])
+
+# grouping
+weekly_counts = (
+    acled_df.groupby([pd.Grouper(key='week', freq='W-MON'), 'country'])
+    .size()
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name='count')
+)
+
+# plot 
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=weekly_counts, 
+    x='week', 
+    y='count', 
+    hue='country', 
+)
+
+plt.title('ACLED Events by Country')
+plt.xlabel('Year')
+plt.ylabel('Country')
+plt.xticks(rotation=45)
+plt.legend(title='Country', bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig('country_acled_events.png', dpi=300)
+plt.show()
+```
+
+```{python}
+event_type_table = (
+    acled_df.value_counts(['event_type'])
+    .reset_index(name='count')
+)
+
+event_type_table
+```
+
+```{python}
+
+# convert week to datetime 
+acled_df['week'] = pd.to_datetime(acled_df['week'])
+
+# grouping
+weekly_counts = (
+    acled_df.groupby([pd.Grouper(key='week', freq='W-MON'), 'event_type'])
+    .size()
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name='count')
+)
+
+# plot 
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=weekly_counts, 
+    x='week', 
+    y='count', 
+    hue='event_type', 
+)
+
+plt.title('ACLED Events by Event Type')
+plt.xlabel('Year')
+plt.ylabel('Event Count')
+plt.xticks(rotation=45)
+plt.legend(title='Event Type', bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig('weekly_acled_events.png', dpi=300)
+plt.show()
+```
+
+
+
+
