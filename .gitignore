@@ -1,0 +1,10 @@
+# macOS & R temporary files
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+
+# Data files
+*.csv
+*.xlsx
+*.xls

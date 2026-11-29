@@ -1,0 +1,16 @@
+
+
+
+EDA 
+
+Data was pulled from the ACLED database on 11/29/2026. 
+
+Filters applied: 
+From: 1997-01-01 to 2026-11-29
+Region: Middle East 
+County: Iran, Islamic Republic of 
+
+
+Loading data
+```{python}
+```
