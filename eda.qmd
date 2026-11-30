@@ -290,8 +290,6 @@ plt.ylabel('Article Count')
 plt.title('AP News vs. Al Jazeera total headlines over time')
 plt.xticks(rotation=45)
 plt.tight_layout()
-plt.show()
 
 plt.savefig('iran_headlines_AP_Al_Jazeera.png', dpi=300)
-plt.show()
 ```
