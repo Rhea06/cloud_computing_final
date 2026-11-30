@@ -115,39 +115,7 @@ plt.savefig('weekly_acled_events.png', dpi=300)
 plt.show()
 ```
 
-NEWS API setup
-
-```{python}
-
-load_dotenv()
-api_key = os.getenv("NEWS_API_KEY")
-
-# Verify your key actually loaded (prints True/False without exposing the key)
-print("API Key loaded:", bool(api_key))
-
-url = "https://newsapi.org"
-params = {
-    "q": "technology",
-    "country": "us",
-    "language": "en",
-    "apiKey": api_key
-}
-
-response = requests.get(url, params=params)
-print("Status Code:", response.status_code)
-print("Raw Response:", response.text[:500])  # Prints the first 500 characters
-
-
-```
-
-```{python}
-print("URL called:", response.url)
-print("Status code:", response.status_code)
-print("Response preview:\n", response.text[:300])
-
-```
-
-
+NEWS RSS feed setup
 
 ```{python}
 # pulled headlines using RSS feed and saved as a .csv. used genai to debug. commenting out so it does not run again
@@ -213,8 +181,39 @@ print("Response preview:\n", response.text[:300])
 # else:
 #     print("No articles retrieved.")
 
-# ```
-
 
 ```
 
+```{python}
+iran_headlines_df = pd.read_csv('iran_headlines_2023_to_2026.csv') 
+
+
+# convert month to datetime 
+iran_headlines_df['published_at'] = pd.to_datetime(iran_headlines_df['published_at'])
+
+# grouping
+monthly_counts = (
+    iran_headlines_df.set_index('published_at')
+    .resample('MS')
+    .size()
+    .reset_index(name='count')
+)
+
+# plot 
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=monthly_counts, 
+    x='published_at', 
+    y='count', 
+)
+
+plt.title('Iran News headlines by Count (Oct 2023 - Nov 2026)')
+plt.xlabel('Year')
+plt.ylabel('Count')
+plt.xticks(rotation=45)
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig('iran_headlines_count.png', dpi=300)
+plt.show()
+```
