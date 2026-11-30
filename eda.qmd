@@ -117,6 +117,8 @@ plt.show()
 
 NEWS RSS feed setup
 
+Pulled headlines using an RSS feed. Pulled headlines from Oct 7, 2023 to Nov 30, 2026. 
+
 ```{python}
 # pulled headlines using RSS feed and saved as a .csv. used genai to debug. commenting out so it does not run again
 # import time
@@ -198,7 +200,7 @@ monthly_counts = (
     .size()
     .reset_index(name='count')
 )
-
+monthly_counts.head()
 # plot 
 plt.figure(figsize=(12, 6))
 sns.lineplot(
@@ -215,5 +217,81 @@ plt.grid(True, alpha=0.5)
 plt.tight_layout()
 
 plt.savefig('iran_headlines_count.png', dpi=300)
+plt.show()
+```
+
+```{python}
+
+# grouping
+source_counts = (
+    iran_headlines_df.groupby('source')
+    .size()
+    .head(25)
+    .reset_index(name='count')
+
+)
+
+source_counts.head()
+# plot 
+plt.figure(figsize=(30, 20))
+sns.barplot(
+    data=source_counts, 
+    x='source', 
+    y='count', 
+)
+
+plt.title('Iran News headlines by Source - top 25 (Oct 2023 - Nov 2026)')
+plt.xlabel('Year')
+plt.ylabel('Count')
+plt.xticks(rotation=45)
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig('iran_headlines_source.png', dpi=300)
+plt.show()
+```
+
+AP and Al Jazeera are the most common sources by far. 
+
+Next steps: 
+- Sentiment analysis for both over time 
+- Number of articles over time   
+
+```{python}
+
+# grouping
+
+selected_sources = ['AP News', 'Al Jazeera']
+
+selected_sources = ['AP News', 'Al Jazeera']
+filtered_df = iran_headlines_df[
+    iran_headlines_df['source'].astype(str).str.strip().isin(selected_sources)
+].copy()
+
+filtered_df['source'] = filtered_df['source'].astype(str).str.strip()
+trend_df = (
+    filtered_df.groupby([pd.Grouper(key='published_at', freq='ME'), 'source'])
+    .size()
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name='count')
+)
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=trend_df,
+    x='published_at',
+    y='count',
+    hue='source'
+)
+
+plt.xlabel('Published Date')
+plt.ylabel('Article Count')
+
+plt.title('AP News vs. Al Jazeera total headlines over time')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+
+plt.savefig('iran_headlines_AP_Al_Jazeera.png', dpi=300)
 plt.show()
 ```
