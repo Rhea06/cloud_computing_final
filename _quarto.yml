@@ -1,6 +1,9 @@
+cat << 'EOF' > /home/ubuntu/cloud_computing_final/_quarto.yml
 project:
   type: manuscript
   output-dir: docs
+  resources:
+    - "*.png"
 
 manuscript:
   article: intro.qmd
@@ -10,3 +13,4 @@ manuscript:
 format:
   html:
     embed-resources: false
+EOF
