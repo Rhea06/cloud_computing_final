@@ -8,3 +8,6 @@
 *.csv
 *.xlsx
 *.xls
+
+/.quarto/
+**/*.quarto_ipynb

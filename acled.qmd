@@ -1,0 +1,1159 @@
+---
+title: "ACLED Final"
+jupyter: final-venv
+---
+For this project, I will apply time series analysis to US-Iran Conflict event data pulled from the ACLED database. 
+
+I am specifically trying to understand if there’s any interactivity between event data and news headlines. In this project, I pulled headline data from various news sources, and trying to determine if an increase of keywords in headlines  precede an ACLED event. I will conduct this analysis for various sets of keywords, selecting some that are directly related to the conflict, and others that are seemingly unrelated. 
+
+
+I think applying time series analysis to this data would be particularly interesting, as I am interested in seeing if there are any patterns in headline data that precede an increase of conflict. I will use Spark to analyze the data, and ideally build a system that can process event and headline data, and then produce an ARIMA model. 
+
+
+```{python}
+import os
+import sys
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+
+os.environ["JAVA_HOME"] = "/usr/lib/jvm/java-17-openjdk-amd64"
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
+
+spark = (
+    SparkSession.builder
+    .appName("S3SparkSession")
+    .master("local[*]")
+    .config(
+        "spark.jars.packages",
+        "org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262",
+    )
+    .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
+    .config(
+        "spark.hadoop.fs.s3a.aws.credentials.provider",
+        "org.apache.hadoop.fs.s3a.AnonymousAWSCredentialsProvider",
+    )
+    .config("spark.hadoop.fs.s3a.endpoint", "s3.us-east-1.amazonaws.com")
+    .getOrCreate()
+)
+
+df = spark.read.parquet("s3a://dsan6000-data/acled_events.parquet")
+df.show(40)
+
+```
+
+EDA for the ACLED Data:
+
+```{python}
+import matplotlib.pyplot as plt
+import pandas as pd
+from pyspark.sql import functions as F
+import seaborn as sns
+
+# filtering for middle east 
+weekly_spark_df = (
+    df.filter(F.col("region") == "Middle East")
+    .withColumn("week", F.to_date(F.date_trunc("week", F.col("event_date"))))
+    .groupBy("week", "country")
+    .count()
+)
+
+# convert to pd
+weekly_counts = weekly_spark_df.toPandas()
+weekly_counts["week"] = pd.to_datetime(weekly_counts["week"])
+
+weekly_counts = (
+    weekly_counts.set_index(["week", "country"])["count"]
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name="count")
+)
+
+# 3. Plot with Seaborn
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=weekly_counts,
+    x="week",
+    y="count",
+    hue="country",
+)
+
+plt.title("ACLED Events by Country (Middle East)")
+plt.xlabel("Year")
+plt.ylabel("Event Count")
+plt.xticks(rotation=45)
+plt.legend(title="Country", bbox_to_anchor=(1.05, 1), loc="upper left")
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("middle_east_acled_events.png", dpi=300)
+plt.show()
+
+```
+
+```{python}
+
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+event_type_table = (
+    df.filter(F.col("region") == "Middle East")
+    .groupBy("event_type")
+    .count()
+    .orderBy(F.desc("count"))
+)
+
+event_type_table.show(truncate=False)
+
+country_table = (
+    weekly_spark_df.groupBy("Country").count().orderBy(F.desc("count"))
+)
+country_table.show(truncate=False)
+```
+
+```{python}
+
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+
+# 1. Filter to Middle East and group by country and event_type in PySpark
+event_counts_spark_df = (
+    df.filter(F.col("region") == "Middle East")
+    .groupBy("country", "event_type")
+    .count()
+)
+
+# 2. Convert to Pandas and pivot into a country x event_type matrix
+stacked_data = (
+    event_counts_spark_df.toPandas()
+    .pivot(index="country", columns="event_type", values="count")
+    .fillna(0)
+)
+
+# Sort countries so the largest total appears at the top of the horizontal bars
+stacked_data = stacked_data.loc[
+    stacked_data.sum(axis=1).sort_values(ascending=True).index
+]
+
+# 3. Plot horizontal stacked bar chart
+ax = stacked_data.plot(
+    kind="barh",
+    stacked=True,
+    figsize=(12, 7),
+    colormap="Set2",
+    width=0.8,
+)
+
+plt.title("ACLED Events by Country and Event Type (Middle East)")
+plt.xlabel("Event Count")
+plt.ylabel("Country")
+plt.legend(title="Event Type", bbox_to_anchor=(1.02, 1), loc="upper left")
+plt.grid(True, axis="x", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("middle_east_event_stacked_bar.png", dpi=300)
+plt.show()
+
+# 1. Read the CSV and clean the RSS timestamp ("Mon, 27 Nov 2023 17:00:05 GM" -> "27 Nov 2023 17:00:05")
+iran_headlines_spark = (
+    spark.read.option("header", True)
+    .option("multiLine", True)
+    .option("escape", '"')
+    .csv("iran_headlines_2023_to_2026.csv")
+)
+
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+# 2. Truncate to Month Start ('MS') and count headlines per month in PySpark
+monthly_spark_df = (
+    iran_headlines_spark.withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("month", F.to_date(F.date_trunc("month", F.col("published_ts"))))
+    .groupBy("month")
+    .count()
+    .orderBy("month")
+)
+
+# 3. Convert to Pandas and ensure any missing months are filled with 0
+monthly_counts = monthly_spark_df.toPandas()
+monthly_counts["month"] = pd.to_datetime(monthly_counts["month"])
+monthly_counts = (
+    monthly_counts.set_index("month")
+    .resample("MS")
+    .sum()
+    .fillna(0)
+    .reset_index()
+)
+
+# 4. Plot with Seaborn
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=monthly_counts,
+    x="month",
+    y="count",
+)
+
+plt.title("Iran News headlines by Count (Oct 2023 - Nov 2026)")
+plt.xlabel("Year")
+plt.ylabel("Count")
+plt.xticks(rotation=45)
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_count.png", dpi=300)
+plt.show()
+
+
+# 1. Group by source, sort highest-to-lowest, and take the top 50 in PySpark
+source_counts_spark = (
+    iran_headlines_spark.filter(
+        F.col("source").isNotNull() & (F.col("source") != "")
+    )
+    .groupBy("source")
+    .count()
+    .orderBy(F.desc("count"))
+    .limit(50)
+)
+
+# 2. Convert the 50-row summary table to Pandas
+source_counts = source_counts_spark.toPandas()
+
+# 3. Plot with Seaborn
+plt.figure(figsize=(16, 8))
+sns.barplot(
+    data=source_counts,
+    x="source",
+    y="count",
+)
+
+plt.title("Iran News headlines by Source - Top 50 (Oct 2023 - Nov 2026)")
+plt.xlabel("News Source")  # Updated from 'Year' to match the x-axis values
+plt.ylabel("Count")
+plt.xticks(rotation=45, ha="right")
+plt.grid(True, axis="y", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_source.png", dpi=300)
+plt.show()
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. Clean the RSS timestamp string ("Mon, 27 Nov 2023 17:00:05 GM" -> "27 Nov 2023 17:00:05")
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+# 2. Trim source names, filter to The New York Times & Al Jazeera, and group by month-end ('ME') in PySpark
+trend_spark_df = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("published_at", F.last_day(F.col("published_ts")))
+    .groupBy("published_at", "source")
+    .count()
+    .orderBy("published_at")
+)
+
+# 3. Convert to Pandas and fill any missing (month, source) combinations with 0
+trend_df = trend_spark_df.toPandas()
+trend_df["published_at"] = pd.to_datetime(trend_df["published_at"])
+
+trend_df = (
+    trend_df.set_index(["published_at", "source"])["count"]
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name="count")
+)
+
+# 4. Plot with Seaborn
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=trend_df,
+    x="published_at",
+    y="count",
+    hue="source",
+)
+
+plt.xlabel("Published Date")
+plt.ylabel("Article Count")
+plt.title("The New York Times vs. Al Jazeera total headlines over time")
+plt.xticks(rotation=45)
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_AP_Al_Jazeera.png", dpi=300)
+plt.show()
+```
+
+```{python}
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+from pyspark.sql.types import DoubleType
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. Clean RSS timestamps ("Mon, 27 Nov 2023 17:00:05 GM" -> "27 Nov 2023 17:00:05")
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+# 2. Define a PySpark pandas_udf to score headline sentiment (-1.0 = most negative, +1.0 = most positive)
+@F.pandas_udf(DoubleType())
+def vader_compound_udf(texts: pd.Series) -> pd.Series:
+    analyzer = SentimentIntensityAnalyzer()
+    return texts.fillna("").apply(lambda x: analyzer.polarity_scores(str(x))["compound"])
+
+# 3. Filter to The New York Times & Al Jazeera, strip trailing " - Source", score sentiment, and aggregate by month-end
+sentiment_spark_df = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("published_at", F.last_day(F.col("published_ts")))
+    .withColumn("clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", ""))
+    .withColumn("sentiment_score", vader_compound_udf(F.col("clean_title")))
+    .groupBy("published_at", "source")
+    .agg(
+        F.avg("sentiment_score").alias("avg_sentiment"),
+        F.count("*").alias("article_count"),
+    )
+    .orderBy("published_at")
+)
+
+# 4. Convert the small monthly summary table to Pandas
+sentiment_df = sentiment_spark_df.toPandas()
+sentiment_df["published_at"] = pd.to_datetime(sentiment_df["published_at"])
+
+# 5. Plot average sentiment over time
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=sentiment_df,
+    x="published_at",
+    y="avg_sentiment",
+    hue="source",
+    marker="o",
+)
+
+plt.axhline(0, color="gray", linestyle="--", linewidth=1, alpha=0.7)  # Neutral baseline
+plt.title("The New York Times vs. Al Jazeera: Monthly Average Headline Sentiment Over Time")
+plt.xlabel("Published Date")
+plt.ylabel("Average VADER Compound Sentiment (-1 to +1)")
+plt.xticks(rotation=45)
+plt.legend(title="Source")
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_sentiment_over_time.png", dpi=300)
+plt.show()
+
+```
+
+Sentiment and event type, mapped by each news service 
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. VADER sentiment UDF
+analyzer = SentimentIntensityAnalyzer()
+
+
+@F.udf(returnType=T.DoubleType())
+def get_vader_compound(text):
+    if not text:
+        return 0.0
+    return float(analyzer.polarity_scores(text)["compound"])
+
+
+# 2. Clean source & title, score sentiment, and map headlines to ACLED-style event categories
+headlines_enriched = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn("clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", ""))
+    .withColumn("title_lower", F.lower(F.col("clean_title")))
+    .withColumn("sentiment_score", get_vader_compound(F.col("clean_title")))
+    .withColumn(
+        "event_type",
+        F.when(
+            F.col("title_lower").rlike(
+                r"airstrike|strike|missile|drone|bomb|shelling|explosion|rocket|attack|raid|blast|detonat|mortar|artillery|munitions|ordnance|warhead|ballistic|shrapnel|grenade|torpedo|interceptor|sortie|bombard|barrage|blitz|offensive|incursion|ambush|assault|skirmish|clash|engagement|firefight|sniper|gunfire|casualt|fatalit|interdict|retaliat|escalat|hostilit"
+            ),
+            "Explosions/Remote violence",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"clash|battle|fighting|troops|military|soldier|war|offensive|operation|incursion|combat|warfare|conflict|skirmish|engagement|firefight|siege|campaign|frontline|theater|army|forces|infantry|regiment|battalion|brigade|platoon|militia|paramilitary|insurgent|guerrilla|mercenar|deploy|mobiliz|invad|invasion|occupy|occupation|annex|advance|retreat|counteroffensive|ambush|raid|assault|hostilit|casualt"
+            ),
+            "Battles",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"protest|demonstrat|rally|march|unrest|student|strike|riot|uprising|revolt|rebellion|boycott|sit-in|walkout|picket|agitat|mobiliz|activis|dissent|insurgen|mutiny|clash|disturbance|outcry|resistance|campaign|petition|vigil|blockade|occupy|occupation|upheaval|turmoil|civil disobedience"
+            ),
+            "Protests",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"riot|looting|mob|violent clash|unrest|civil disorder|disturbance|melee|brawl|scuffle|rampage|vandal|arson|pillag|ransack|plunder|maraud|storm|breach|stampede|chaos|mayhem|anarchy|turmoil|upheaval|lawless|insurrection|uprising|revolt|agitator|instigator|hooligan|tear gas|curfew|crackdown"
+            ),
+            "Riots",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"civilian|hostage|kidnap|abduct|execute|assassina|kill|noncombatant|bystander|innocent|victim|casualt|fatalit|captive|detain|imprison|seize|ransom|abduction|snatch|disappear|murder|slay|slain|massacre|slaughter|butcher|lynch|behead|gunned down|shot dead|fatal|homicide|femicide|genocide|atrocity|atrocities|war crime|summary execution|targeted killing|extortion"
+            ),
+            "Violence against civilians",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"talk|negotiat|deal|ceasefire|sanction|diploma|summit|treaty|agreement|warn|threat|truce|armistice|accord|pact|settlement|resolution|mediat|arbitrat|brokering|dialogue|parley|envoy|ambassador|delegat|minister|bilateral|multilateral|concess|compromis|ratif|signatory|embargo|tariff|blacklist|freeze|penalt|ultimatum|deter|condemn|denounc|retaliat|coerc|de-escalat|peacekeeping"
+
+            ),
+            "Strategic developments",
+        )
+        .otherwise("Other / General Coverage"),
+    )
+)
+
+# 3. Aggregate average sentiment & article count by news service and event type
+summary_spark = (
+    headlines_enriched.groupBy("source", "event_type")
+    .agg(
+        F.count("*").alias("article_count"),
+        F.round(F.avg("sentiment_score"), 3).alias("avg_sentiment"),
+        F.round(
+            F.avg(F.when(F.col("sentiment_score") <= -0.05, 1).otherwise(0)) * 100,
+            1,
+        ).alias("pct_negative"),
+    )
+    .orderBy("source", F.desc("article_count"))
+)
+
+summary_spark.show(truncate=False)
+
+# 4. Visualize Average Sentiment by Event Type & News Service
+summary_pd = summary_spark.toPandas()
+
+plt.figure(figsize=(12, 6))
+sns.barplot(
+    data=summary_pd,
+    x="event_type",
+    y="avg_sentiment",
+    hue="source",
+    palette="Set2",
+)
+
+plt.axhline(0, color="gray", linestyle="--", linewidth=1, alpha=0.7)
+plt.title("Average Headline Sentiment by Event Type and News Service")
+plt.xlabel("Mapped Event Type")
+plt.ylabel("Average VADER Sentiment (-1 to +1)")
+plt.xticks(rotation=30, ha="right")
+plt.legend(title="News Service")
+plt.grid(True, axis="y", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("sentiment_by_event_type_and_source.png", dpi=300)
+plt.show()
+```
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+# Sum by source
+print(summary_pd.groupby("source")["article_count"].sum())
+
+# Grand total
+print("Total articles:", summary_pd["article_count"].sum())
+
+```
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. Count all rows in the original CSV for The New York Times and Al Jazeera separately
+source_counts = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .groupBy("source")
+    .count()
+)
+
+source_counts.show(truncate=False)
+
+# 2. Combined total across both The New York Times and Al Jazeera
+combined_total = source_counts.agg(F.sum("count")).collect()[0][0]
+print("Total articles from The New York Times + Al Jazeera:", combined_total)
+```
+
+Text classification / topic modeling comparing The New York Times and Al Jazeera framing
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from pyspark.ml import Pipeline
+from pyspark.ml.classification import LogisticRegression
+from pyspark.ml.evaluation import BinaryClassificationEvaluator
+from pyspark.ml.feature import (
+    CountVectorizer,
+    IDF,
+    RegexTokenizer,
+    StopWordsRemover,
+    StringIndexer,
+)
+from pyspark.sql import functions as F
+
+# 1. Prepare clean headline dataset (strip trailing "- Source" so model cannot cheat)
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+ml_df = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn(
+        "clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", "")
+    )
+    .select("source", "clean_title")
+    .dropna()
+)
+
+# 2. Build PySpark ML Pipeline
+label_indexer = StringIndexer(inputCol="source", outputCol="label")
+tokenizer = RegexTokenizer(
+    inputCol="clean_title", outputCol="raw_words", pattern=r"\W+"
+)
+stopwords = StopWordsRemover(
+    inputCol="raw_words",
+    outputCol="words",
+    stopWords=StopWordsRemover.loadDefaultStopWords("english")
+    + ["ap", "al", "jazeera", "news", "says", "say"],
+)
+cv = CountVectorizer(
+    inputCol="words", outputCol="tf", vocabSize=2000, minDF=3
+)
+idf = IDF(inputCol="tf", outputCol="features")
+lr = LogisticRegression(
+    featuresCol="features", labelCol="label", regParam=0.1, maxIter=50
+)
+
+pipeline = Pipeline(
+    stages=[label_indexer, tokenizer, stopwords, cv, idf, lr]
+)
+
+# 3. Train / Test Split & Evaluate
+train_df, test_df = ml_df.randomSplit([0.8, 0.2], seed=42)
+model = pipeline.fit(train_df)
+predictions = model.transform(test_df)
+
+evaluator = BinaryClassificationEvaluator(
+    labelCol="label", metricName="areaUnderROC"
+)
+print(f"Test ROC-AUC: {evaluator.evaluate(predictions):.3f}")
+
+# 4. Extract Top Framing Words for Each Outlet
+labels = model.stages[0].labels  # Index 0 vs Index 1 mapping
+vocab = model.stages[3].vocabulary
+weights = model.stages[5].coefficients.toArray()
+
+word_weights = pd.DataFrame({"word": vocab, "weight": weights})
+
+print(f"\nTop 15 words most associated with {labels[1]} (positive weights):")
+print(word_weights.sort_values("weight", ascending=False).head(15).to_string(index=False))
+
+print(f"\nTop 15 words most associated with {labels[0]} (negative weights):")
+print(word_weights.sort_values("weight", ascending=True).head(15).to_string(index=False))
+```
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from pyspark.ml import Pipeline
+from pyspark.ml.clustering import LDA
+from pyspark.ml.feature import CountVectorizer, RegexTokenizer, StopWordsRemover
+from pyspark.sql import functions as F
+
+# 1. Add 'iran' and 'iranian' to stopwords so topics separate by sub-theme rather than collapsing
+custom_stops = StopWordsRemover.loadDefaultStopWords("english") + [
+    "ap",
+    "al",
+    "jazeera",
+    "news",
+    "says",
+    "say",
+    "iran",
+    "iranian",
+    "irans",
+]
+
+tokenizer = RegexTokenizer(
+    inputCol="clean_title", outputCol="raw_words", pattern=r"\W+"
+)
+stopwords = StopWordsRemover(
+    inputCol="raw_words", outputCol="words", stopWords=custom_stops
+)
+cv = CountVectorizer(inputCol="words", outputCol="tf", vocabSize=2000, minDF=3)
+
+featurizer = Pipeline(stages=[tokenizer, stopwords, cv]).fit(ml_df)
+featurized_df = featurizer.transform(ml_df)
+lda_vocab = featurizer.stages[2].vocabulary
+
+# 2. Tune docConcentration (alpha) and topicConcentration (beta) for short news headlines
+lda = LDA(
+    k=5,
+    maxIter=50,
+    featuresCol="tf",
+    docConcentration=[0.1] * 5,
+    topicConcentration=0.05,
+    seed=42,
+)
+lda_model = lda.fit(featurized_df)
+
+# 3. Print top 8 keywords per topic
+for row in lda_model.describeTopics(maxTermsPerTopic=8).collect():
+    terms = [lda_vocab[idx] for idx in row["termIndices"]]
+    print(f"Topic {row['topic']}: {', '.join(terms)}")
+
+# 4. Recompute average topic distribution by source
+topic_dists = lda_model.transform(featurized_df)
+
+
+@F.udf("array<double>")
+def vec_to_array(v):
+    return v.toArray().tolist()
+
+
+topic_cols = [
+    F.round(F.avg(F.col("topic_arr")[i]), 4).alias(f"Topic_{i}")
+    for i in range(5)
+]
+topic_by_source = (
+    topic_dists.withColumn("topic_arr", vec_to_array("topicDistribution"))
+    .groupBy("source")
+    .agg(*topic_cols)
+)
+
+topic_by_source.show(truncate=False)
+```
+
+The numbers above are the percentage(%) of the total number of articles written by these news sources that fall into each of these categories for each category 
+
+Topic 2: published, 2024, 2025, attacks, israeli, leaders, trump, campaign 
+- NYT published 153.71% more articles about this topic area than Al Jazeera
+
+Topic 3: sanctions, russia, snapback, escalation, next, china, syria, nuclear
+- Al Jazeera published 101.60% more articles about this topic area than NYT 
+
+Test whether Iran news coverage and sentiment lead or lag ACLED conflict events:
+
+Testing count of articles:
+
+```{python}
+import matplotlib.pyplot as plt
+from statsmodels.tsa.stattools import grangercausalitytests
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from statsmodels.tsa.stattools import grangercausalitytests
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+# 1. Aggregate weekly Middle East ACLED events & fatalities in PySpark (filtered to your news window)
+acled_weekly_spark = (
+    df.filter(
+        (F.col("region") == "Middle East")
+        & (F.col("event_date") >= "2023-10-01")
+        & (F.col("event_date") <= "2026-11-30")
+    )
+    .withColumn("week", F.to_date(F.date_trunc("week", F.col("event_date"))))
+    .groupBy("week")
+    .agg(
+        F.count("*").alias("acled_events"),
+        F.sum("fatalities").alias("acled_fatalities"),
+    )
+)
+
+# 2. Aggregate weekly Iran headline count & VADER sentiment in PySpark
+analyzer = SentimentIntensityAnalyzer()
+
+
+@F.udf(returnType=T.DoubleType())
+def get_vader_compound(text):
+    return float(analyzer.polarity_scores(text)["compound"]) if text else 0.0
+
+
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+news_weekly_spark = (
+    iran_headlines_spark.withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("week", F.to_date(F.date_trunc("week", F.col("published_ts"))))
+    .withColumn(
+        "clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", "")
+    )
+    .withColumn("sentiment", get_vader_compound(F.col("clean_title")))
+    .groupBy("week")
+    .agg(
+        F.count("*").alias("headline_count"),
+        F.avg("sentiment").alias("avg_sentiment"),
+    )
+)
+
+# 3. Join both weekly time series in PySpark and convert to Pandas
+joined_df = (
+    acled_weekly_spark.join(news_weekly_spark, on="week", how="inner")
+    .orderBy("week")
+    .toPandas()
+)
+
+joined_df["week"] = pd.to_datetime(joined_df["week"])
+joined_df = joined_df.set_index("week").asfreq("W-MON").ffill()
+
+# 4. Cross-Correlation Function (CCF) across lags -6 to +6 weeks
+lags = range(-6, 7)
+corrs = [
+    joined_df["acled_events"].corr(joined_df["headline_count"].shift(lag))
+    for lag in lags
+]
+
+plt.figure(figsize=(10, 5))
+plt.bar(lags, corrs, color="steelblue", alpha=0.85)
+plt.axhline(0, color="black", linewidth=1)
+plt.axvline(0, color="red", linestyle="--", alpha=0.7)
+plt.title(
+    "Lead-Lag Cross-Correlation: Weekly Iran Headlines vs. Middle East ACLED Events"
+)
+plt.xlabel(
+    "Lag in Weeks (Negative = Headlines Lead Events | Positive = Events Lead Headlines)"
+)
+plt.ylabel("Pearson Correlation")
+plt.xticks(lags)
+plt.grid(True, axis="y", alpha=0.4)
+plt.tight_layout()
+plt.savefig("lead_lag_cross_correlation.png", dpi=300)
+plt.show()
+
+# 5. Granger Causality Test (Use first differences to ensure stationarity)
+diff_df = joined_df[["acled_events", "headline_count"]].diff().dropna()
+
+print("=== Test A: Do Iran Headlines Granger-Cause ACLED Events? ===")
+grangercausalitytests(diff_df[["acled_events", "headline_count"]], maxlag=4)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause Iran Headlines? ===")
+grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)
+```
+
+The count of news headlines rise before ACLED event counts spike, indicating an increase of reporting preceding ACLED events, but not necessarily after. 
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import contextlib
+import io
+from statsmodels.tsa.stattools import grangercausalitytests
+
+
+def print_granger_summary(data, target, predictor, maxlag=4):
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = grangercausalitytests(data[[target, predictor]], maxlag=maxlag)
+    for lag, out in res.items():
+        f_stat, p_val, df_denom, df_num = out[0]["ssr_ftest"]
+        sig = (
+            "*** (p < 0.01)"
+            if p_val < 0.01
+            else ("* (p < 0.05)" if p_val < 0.05 else "ns")
+        )
+        print(f"  Lag {lag}: F = {f_stat:6.3f}, p = {p_val:.4f}  {sig}")
+
+
+print("=== Test A: Do Iran Headlines Granger-Cause ACLED Events? ===")
+print_granger_summary(diff_df, target="acled_events", predictor="headline_count")
+
+print("\n=== Test B: Do ACLED Events Granger-Cause Iran Headlines? ===")
+print_granger_summary(diff_df, target="headline_count", predictor="acled_events")
+```
+
+Testing Sentiment 
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import matplotlib.pyplot as plt
+from statsmodels.tsa.stattools import grangercausalitytests
+
+# 1. Cross-Correlation Function (CCF) between ACLED events and VADER avg_sentiment (-6 to +6 weeks)
+lags = range(-6, 7)
+sentiment_corrs = [
+    joined_df["acled_events"].corr(joined_df["avg_sentiment"].shift(lag))
+    for lag in lags
+]
+
+plt.figure(figsize=(10, 5))
+plt.bar(lags, sentiment_corrs, color="darkorange", alpha=0.85)
+plt.axhline(0, color="black", linewidth=1)
+plt.axvline(0, color="red", linestyle="--", alpha=0.7)
+plt.title(
+    "Lead-Lag Cross-Correlation: Weekly VADER Sentiment vs. Middle East ACLED Events"
+)
+plt.xlabel(
+    "Lag in Weeks (Negative = Sentiment Leads Events | Positive = Events Lead Sentiment)"
+)
+plt.ylabel("Pearson Correlation")
+plt.xticks(lags)
+plt.grid(True, axis="y", alpha=0.4)
+plt.tight_layout()
+plt.savefig("lead_lag_sentiment_cross_correlation.png", dpi=300)
+plt.show()
+
+# 2. Granger Causality Tests using first differences (for stationarity)
+diff_sent_df = joined_df[["acled_events", "avg_sentiment"]].diff().dropna()
+
+print("=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===")
+grangercausalitytests(diff_sent_df[["acled_events", "avg_sentiment"]], maxlag=4)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===")
+grangercausalitytests(diff_sent_df[["avg_sentiment", "acled_events"]], maxlag=4)
+```
+
+Middle East ACLED conflict events significantly Granger-cause Iran news headline volume across all four weekly lags (p < 0.05), while Iran headlines do not Granger-cause ACLED events (p > 0.63 at every lag).
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import contextlib
+import io
+from statsmodels.tsa.stattools import grangercausalitytests
+
+
+def print_granger_summary(data, target, predictor, maxlag=4):
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = grangercausalitytests(data[[target, predictor]], maxlag=maxlag)
+    for lag, out in res.items():
+        f_stat, p_val, df_denom, df_num = out[0]["ssr_ftest"]
+        sig = (
+            "*** (p < 0.01)"
+            if p_val < 0.01
+            else ("* (p < 0.05)" if p_val < 0.05 else "ns")
+        )
+        print(f"  Lag {lag}: F = {f_stat:6.3f}, p = {p_val:.4f}  {sig}")
+
+
+# Ensure first-differenced sentiment + ACLED DataFrame is ready
+diff_sent_df = joined_df[["acled_events", "avg_sentiment"]].diff().dropna()
+
+print("=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===")
+print_granger_summary(
+    diff_sent_df, target="acled_events", predictor="avg_sentiment"
+)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===")
+print_granger_summary(
+    diff_sent_df, target="avg_sentiment", predictor="acled_events"
+)
+```
+
+statistically significant 
+- ACLED → Headlines (Volume)  
+
+Not statistically significant: 
+- Headlines → ACLED
+- Sentiment → ACLED
+- ACLED → Sentiment (Tone)
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import contextlib
+import io
+from statsmodels.tsa.stattools import grangercausalitytests
+
+
+def print_granger_summary(data, target, predictor, maxlag=4):
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = grangercausalitytests(data[[target, predictor]], maxlag=maxlag)
+    for lag, out in res.items():
+        f_stat, p_val, df_denom, df_num = out[0]["ssr_ftest"]
+        sig = (
+            "*** (p < 0.01)"
+            if p_val < 0.01
+            else ("* (p < 0.05)" if p_val < 0.05 else "ns")
+        )
+        print(f"  Lag {lag}: F = {f_stat:6.3f}, p = {p_val:.4f}  {sig}")
+
+
+# Ensure first-differenced sentiment + ACLED DataFrame is ready
+diff_sent_df = joined_df[["acled_events", "avg_sentiment"]].diff().dropna()
+
+print("=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===")
+print_granger_summary(
+    diff_sent_df, target="acled_events", predictor="avg_sentiment"
+)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===")
+print_granger_summary(
+    diff_sent_df, target="avg_sentiment", predictor="acled_events"
+)
+```
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# 1. Get the top 10 most active 'actor1' groups in the Middle East ACLED dataset (Oct 2023 - Nov 2026)
+top_actors_rows = (
+    df.filter(
+        (F.col("region") == "Middle East")
+        & (F.col("event_date") >= "2023-10-01")
+        & (F.col("event_date") <= "2026-11-30")
+        & F.col("actor1").isNotNull()
+    )
+    .groupBy("actor1")
+    .count()
+    .orderBy(F.desc("count"))
+    .limit(10)
+    .collect()
+)
+
+top_actors = [row["actor1"] for row in top_actors_rows]
+print("Top 10 ACLED actor1 groups:", top_actors)
+
+# 2. Map short search keywords for each ACLED actor1 so headlines match cleanly
+# (ACLED uses formal names like 'Military Forces of Israel (2022-)' that don't appear verbatim in news)
+actor_keyword_map = {
+    "Military Forces of Israel (2022-)": r"\bisrael|idf|israeli\b",
+    "Military Forces of Iran (1989-)": r"\biran|iranian|irgc|revolutionary guard\b",
+    "Hezbollah": r"\bhezbollah\b",
+    "Hamas": r"\bhamas\b",
+    "Military Forces of the United States": r"\bu\.?s\.?\b|\bamerican|pentagon|biden|trump\b",
+    "Military Forces of Syria (2000-2024)": r"\bsyria|syrian|assad\b",
+    "Islamic State (IS)": r"\bisis|islamic state|isil\b",
+    "Unidentified Armed Group (Syria)": r"\bmilitia|armed group\b",
+}
+
+# 3. Clean headlines for AP News & Al Jazeera and match actor mentions in PySpark
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+news_clean = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn("clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", ""))
+    .withColumn("title_lower", F.lower(F.col("clean_title")))
+)
+
+# Build a cross-match DataFrame counting mentions of each actor per news source
+actor_mention_dfs = []
+for actor_label, pattern in actor_keyword_map.items():
+    matched = (
+        news_clean.filter(F.col("title_lower").rlike(pattern))
+        .groupBy("source")
+        .count()
+        .withColumn("actor1", F.lit(actor_label))
+    )
+    actor_mention_dfs.append(matched)
+
+# Union all actor counts together
+from functools import reduce
+from pyspark.sql import DataFrame
+
+actor_vs_source_spark = reduce(DataFrame.unionByName, actor_mention_dfs)
+actor_vs_source_pd = actor_vs_source_spark.toPandas()
+
+# Sort actors by total headline mentions
+actor_order = (
+    actor_vs_source_pd.groupby("actor1")["count"]
+    .sum()
+    .sort_values(ascending=False)
+    .index
+)
+
+# 4. Plot horizontal grouped bar chart comparing AP News vs. Al Jazeera per ACLED actor1
+plt.figure(figsize=(12, 7))
+sns.barplot(
+    data=actor_vs_source_pd,
+    y="actor1",
+    x="count",
+    hue="source",
+    order=actor_order,
+    palette="Set2",
+)
+
+plt.title("ACLED Top Actors (actor1) Mentioned in The New York Times vs. Al Jazeera Headlines")
+plt.xlabel("Headline Mention Count")
+plt.ylabel("ACLED Primary Actor (actor1)")
+plt.legend(title="News Source")
+plt.grid(True, axis="x", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("actor1_vs_news_source.png", dpi=300)
+plt.show()
+```
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from functools import reduce
+from pyspark.sql import DataFrame
+
+news_actor_event_dfs = []
+for actor_label, pattern in actor_keyword_map.items():
+    matched = (
+        headlines_enriched.filter(F.col("title_lower").rlike(pattern))
+        .groupBy("source", "event_type")
+        .agg(
+            F.count("*").alias("headline_count"),
+            F.round(F.avg("sentiment_score"), 3).alias("avg_sentiment"),
+        )
+        .withColumn("actor1", F.lit(actor_label))
+    )
+    news_actor_event_dfs.append(matched)
+
+news_actor_event_spark = reduce(DataFrame.unionByName, news_actor_event_dfs)
+news_actor_event_spark.orderBy("actor1", F.desc("headline_count")).show(20, truncate=False)
+```
+
+```{python}
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# 1. Convert your PySpark union DataFrame to Pandas
+news_actor_pd = news_actor_event_spark.toPandas()
+
+# Ensure consistent row (actor1) and column (event_type) ordering across both subplots
+actor_order = (
+    news_actor_pd.groupby("actor1")["headline_count"]
+    .sum()
+    .sort_values(ascending=False)
+    .index.tolist()
+)
+event_order = sorted(news_actor_pd["event_type"].unique().tolist())
+
+# 2. Plot side-by-side heatmaps (AP News vs. Al Jazeera)
+sources = ["The New York Times", "Al Jazeera"]
+fig, axes = plt.subplots(
+    nrows=1, ncols=2, figsize=(18, 8), sharey=True
+)
+
+for ax, src in zip(axes, sources):
+    subset = news_actor_pd[news_actor_pd["source"] == src]
+    matrix = (
+        subset.pivot(
+            index="actor1", columns="event_type", values="headline_count"
+        )
+        .reindex(index=actor_order, columns=event_order)
+        .fillna(0)
+    )
+
+    sns.heatmap(
+        matrix,
+        annot=True,
+        fmt=".0f",
+        cmap="YlGnBu",
+        linewidths=0.5,
+        cbar_kws={"label": "Headline Count"},
+        ax=ax,
+    )
+    ax.set_title(f"{src}: Actor Mentions by Mapped Event Type")
+    ax.set_xlabel("Mapped Event Type")
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=30, ha="right")
+    ax.set_ylabel("ACLED Primary Actor (actor1)" if ax == axes[0] else "")
+
+plt.suptitle(
+    "News Framing Comparison: ACLED Primary Actors (actor1) vs. Event Type",
+    fontsize=14,
+    y=1.02,
+)
+plt.tight_layout()
+plt.savefig("news_actor1_vs_event_type.png", dpi=300, bbox_inches="tight")
+plt.show()
+```
+
+```{python}
+import matplotlib.pyplot as plt
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import seaborn as sns
+
+# 1. Identify top 10 Middle East actor1 groups (Oct 2023 - Nov 2026)
+me_acled = df.filter(
+    (F.col("region") == "Middle East")
+    & (F.col("event_date") >= "2023-10-01")
+    & (F.col("event_date") <= "2026-11-30")
+    & F.col("actor1").isNotNull()
+)
+
+top_10_actors = [
+    row["actor1"]
+    for row in me_acled.groupBy("actor1")
+    .count()
+    .orderBy(F.desc("count"))
+    .limit(10)
+    .collect()
+]
+
+# 2. Group by actor1 and event_type in PySpark
+actor_event_spark = (
+    me_acled.filter(F.col("actor1").isin(top_10_actors))
+    .groupBy("actor1", "event_type")
+    .count()
+)
+
+# 3. Pivot into a 2D matrix in Pandas and plot heatmap
+actor_event_matrix = (
+    actor_event_spark.toPandas()
+    .pivot(index="actor1", columns="event_type", values="count")
+    .fillna(0)
+)
+
+# Sort rows from highest total events to lowest
+actor_event_matrix = actor_event_matrix.loc[
+    actor_event_matrix.sum(axis=1).sort_values(ascending=False).index
+]
+
+plt.figure(figsize=(13, 8))
+sns.heatmap(
+    actor_event_matrix,
+    annot=True,
+    fmt=".0f",
+    cmap="YlOrRd",
+    linewidths=0.5,
+    cbar_kws={"label": "ACLED Event Count"},
+)
+
+plt.title("Middle East ACLED Events: Top 10 Primary Actors (actor1) vs. Event Type")
+plt.xlabel("Event Type")
+plt.ylabel("Primary Actor (actor1)")
+plt.xticks(rotation=30, ha="right")
+plt.yticks(rotation=0)
+plt.tight_layout()
+
+plt.savefig("acled_actor1_vs_event_type.png", dpi=300)
+plt.show()
+```
+
