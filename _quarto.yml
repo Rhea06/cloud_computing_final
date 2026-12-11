@@ -1,0 +1,12 @@
+project:
+  type: manuscript
+  output-dir: docs
+
+manuscript:
+  article: intro.qmd
+  notebooks:
+    - eda.qmd
+
+format:
+  html:
+    embed-resources: false
