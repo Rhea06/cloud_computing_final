@@ -185,12 +185,12 @@
 </div>
 <main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
 
-     <div id="6e03434d" class="cell markdown">
+     <div id="8888d77a" class="cell markdown">
 <p>For this project, I will apply time series analysis to US-Iran Conflict event data pulled from the ACLED database.</p>
 <p>I am specifically trying to understand if there’s any interactivity between event data and news headlines. In this project, I pulled headline data from various news sources, and trying to determine if an increase of keywords in headlines precede an ACLED event. I will conduct this analysis for various sets of keywords, selecting some that are directly related to the conflict, and others that are seemingly unrelated.</p>
 <p>I think applying time series analysis to this data would be particularly interesting, as I am interested in seeing if there are any patterns in headline data that precede an increase of conflict. I will use Spark to analyze the data, and ideally build a system that can process event and headline data, and then produce an ARIMA model.</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="c2bfbce7" class="cell" data-execution_count="1">
+<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="2bd5ca64" class="cell" data-execution_count="1">
 <pre><code>import os
 import sys
 from pyspark.sql import SparkSession
@@ -228,12 +228,12 @@ df.show(40)</code></pre>
 The jars for the packages stored in: /home/ubuntu/.ivy2/jars
 org.apache.hadoop#hadoop-aws added as a dependency
 com.amazonaws#aws-java-sdk-bundle added as a dependency
-:: resolving dependencies :: org.apache.spark#spark-submit-parent-7753a01c-d8ee-46a6-b1ec-ea851c7ac70d;1.0
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-0b0dc127-56e9-4b3b-ae04-4df7e3d0fea7;1.0
     confs: [default]
     found org.apache.hadoop#hadoop-aws;3.3.4 in central
     found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
     found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
-:: resolution report :: resolve 374ms :: artifacts dl 10ms
+:: resolution report :: resolve 395ms :: artifacts dl 21ms
     :: modules in use:
     com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
     org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
@@ -244,18 +244,18 @@ com.amazonaws#aws-java-sdk-bundle added as a dependency
     ---------------------------------------------------------------------
     |      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
     ---------------------------------------------------------------------
-:: retrieving :: org.apache.spark#spark-submit-parent-7753a01c-d8ee-46a6-b1ec-ea851c7ac70d
+:: retrieving :: org.apache.spark#spark-submit-parent-0b0dc127-56e9-4b3b-ae04-4df7e3d0fea7
     confs: [default]
-    0 artifacts copied, 3 already retrieved (0kB/10ms)
-26/12/11 22:43:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+    0 artifacts copied, 3 already retrieved (0kB/14ms)
+26/12/11 23:04:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/11 22:43:28 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+26/12/11 23:05:04 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
 
 [Stage 0:&gt;                                                          (0 + 1) / 1]
 
                                                                                 
-26/12/11 22:43:33 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/11 23:05:09 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
 
 [Stage 1:&gt;                                                          (0 + 1) / 1]
 
@@ -310,10 +310,10 @@ only showing top 40 rows
 </code></pre>
 </div>
 </div></div>
-<div id="18660271" class="cell markdown">
+<div id="5b78ea9f" class="cell markdown">
 <p>EDA for the ACLED Data:</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="2cf24156" class="cell" data-execution_count="2">
+<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="127feff8" class="cell" data-execution_count="2">
 <pre><code>import matplotlib.pyplot as plt
 import pandas as pd
 from pyspark.sql import functions as F
@@ -361,6 +361,8 @@ plt.show()</code></pre>
 <pre><code>
 [Stage 2:&gt;                                                          (0 + 2) / 4]
 
+[Stage 2:==============&gt;                                            (1 + 2) / 4]
+
 [Stage 2:=============================&gt;                             (2 + 2) / 4]
 
 [Stage 2:============================================&gt;              (3 + 1) / 4]
@@ -375,7 +377,7 @@ plt.show()</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="746a3f2b" class="cell" data-execution_count="3">
+<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="f21ad740" class="cell" data-execution_count="3">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 event_type_table = (
@@ -422,7 +424,7 @@ country_table.show(truncate=False)</code></pre>
 
 [Stage 8:=============================&gt;                             (2 + 2) / 4]
 
-[Stage 8:============================================&gt;              (3 + 1) / 4]</code></pre>
+[Stage 8:===========================================================(4 + 0) / 4]</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>+--------------------+-----+
@@ -451,7 +453,7 @@ country_table.show(truncate=False)</code></pre>
                                                                                 </code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="674f321e" class="cell" data-execution_count="4">
+<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="b32c4f21" class="cell" data-execution_count="4">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
@@ -669,7 +671,7 @@ plt.show()</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="a0449324" class="cell" data-execution_count="5">
+<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="20c7d251" class="cell" data-execution_count="5">
 <pre><code>import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
@@ -749,10 +751,10 @@ plt.show()</code></pre>
 </div>
 </div>
 </div></div>
-<div id="9f1e6966" class="cell markdown">
+<div id="b667656c" class="cell markdown">
 <p>Sentiment and event type, mapped by each news service</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="bbd4d090" class="cell" data-execution_count="6">
+<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="b3ca442e" class="cell" data-execution_count="6">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 selected_sources = ["The New York Times", "Al Jazeera"]
@@ -883,7 +885,7 @@ plt.show()</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="7b82cd65" class="cell" data-execution_count="7">
+<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="04751dff" class="cell" data-execution_count="7">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 # Sum by source
@@ -899,7 +901,7 @@ Name: article_count, dtype: int64
 Total articles: 159</code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="ad333a60" class="cell" data-execution_count="8">
+<div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="7b7b835b" class="cell" data-execution_count="8">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 selected_sources = ["The New York Times", "Al Jazeera"]
@@ -928,10 +930,10 @@ print("Total articles from The New York Times + Al Jazeera:", combined_total)</c
 Total articles from The New York Times + Al Jazeera: 159</code></pre>
 </div>
 </div></div>
-<div id="b13798c7" class="cell markdown">
+<div id="fde87b8a" class="cell markdown">
 <p>Text classification / topic modeling comparing The New York Times and Al Jazeera framing</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="0a7423fe" class="cell" data-execution_count="9">
+<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="0e3db4ad" class="cell" data-execution_count="9">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 from pyspark.ml import Pipeline
@@ -1009,8 +1011,8 @@ print(word_weights.sort_values("weight", ascending=True).head(15).to_string(inde
 [Stage 72:&gt;                                                         (0 + 1) / 1]
 
                                                                                 
-26/12/11 22:44:17 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.JNIBLAS
-26/12/11 22:44:17 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.VectorBLAS</code></pre>
+26/12/11 23:05:54 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.JNIBLAS
+26/12/11 23:05:54 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.VectorBLAS</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Test ROC-AUC: 0.949
@@ -1052,7 +1054,7 @@ sanctions -0.323246
    israel -0.269658</code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="28061ce7" class="cell" data-execution_count="10">
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="1a6b53bb" class="cell" data-execution_count="10">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 from pyspark.ml import Pipeline
@@ -1146,14 +1148,14 @@ Topic 4: us, war, israel, u, trump, new, strikes, military</code></pre>
                                                                                 </code></pre>
 </div>
 </div></div>
-<div id="f0bc1186" class="cell markdown">
+<div id="213a82a8" class="cell markdown">
 <p>The numbers above are the percentage(%) of the total number of articles written by these news sources that fall into each of these categories for each category</p>
 <p>Topic 2: published, 2024, 2025, attacks, israeli, leaders, trump, campaign - NYT published 153.71% more articles about this topic area than Al Jazeera</p>
 <p>Topic 3: sanctions, russia, snapback, escalation, next, china, syria, nuclear - Al Jazeera published 101.60% more articles about this topic area than NYT</p>
 <p>Test whether Iran news coverage and sentiment lead or lag ACLED conflict events:</p>
 <p>Testing count of articles:</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="d3e044c8" class="cell" data-execution_count="11">
+<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="d6404fe3" class="cell" data-execution_count="11">
 <pre><code>import matplotlib.pyplot as plt
 from statsmodels.tsa.stattools import grangercausalitytests
 
@@ -1259,6 +1261,8 @@ grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)</co
 
 [Stage 206:====&gt;            (1 + 2) / 4][Stage 207:&gt;                (0 + 0) / 1]
 
+[Stage 206:========&gt;        (2 + 2) / 4][Stage 207:&gt;                (0 + 0) / 1]
+
 [Stage 206:============&gt;    (3 + 1) / 4][Stage 207:&gt;                (0 + 1) / 1]
 
 [Stage 207:&gt;                                                        (0 + 1) / 1]
@@ -1292,8 +1296,8 @@ grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)</co
     np.float64(0.003334359244122375),
     np.float64(95.0),
     1.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c072bdba50&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c0737433d0&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820efad310&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820ee3fa90&gt;,
    array([[0., 1., 0.]])]),
  np.int64(2): ({'ssr_ftest': (np.float64(5.217993427792171),
     np.float64(0.0071354685148217155),
@@ -1309,8 +1313,8 @@ grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)</co
     np.float64(0.007135468514821696),
     np.float64(92.0),
     2.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c0734ca850&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c07332cbd0&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e64fd10&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e6b7890&gt;,
    array([[0., 0., 1., 0., 0.],
           [0., 0., 0., 1., 0.]])]),
  np.int64(3): ({'ssr_ftest': (np.float64(3.3117778076560747),
@@ -1327,8 +1331,8 @@ grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)</co
     np.float64(0.023641037681262012),
     np.float64(89.0),
     3.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c072a39750&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c072a3a310&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e6bfb90&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e6a8450&gt;,
    array([[0., 0., 0., 1., 0., 0., 0.],
           [0., 0., 0., 0., 1., 0., 0.],
           [0., 0., 0., 0., 0., 1., 0.]])]),
@@ -1346,18 +1350,18 @@ grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)</co
     np.float64(0.0314895589918868),
     np.float64(86.0),
     4.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c072b2c250&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c072b2e150&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e478110&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e47b4d0&gt;,
    array([[0., 0., 0., 0., 1., 0., 0., 0., 0.],
           [0., 0., 0., 0., 0., 1., 0., 0., 0.],
           [0., 0., 0., 0., 0., 0., 1., 0., 0.],
           [0., 0., 0., 0., 0., 0., 0., 1., 0.]])])}</code></pre>
 </div>
 </div></div>
-<div id="a88a4fb8" class="cell markdown">
+<div id="a839ee62" class="cell markdown">
 <p>The count of news headlines rise before ACLED event counts spike, indicating an increase of reporting preceding ACLED events, but not necessarily after.</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="300a6b5a" class="cell" data-execution_count="12">
+<div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="2a498abe" class="cell" data-execution_count="12">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 import contextlib
@@ -1397,10 +1401,10 @@ print_granger_summary(diff_df, target="headline_count", predictor="acled_events"
   Lag 4: F =  2.785, p = 0.0315  * (p &lt; 0.05)</code></pre>
 </div>
 </div></div>
-<div id="b82b07b1" class="cell markdown">
+<div id="c19be8c6" class="cell markdown">
 <p>Testing Sentiment</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="a9d8deab" class="cell" data-execution_count="13">
+<div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="5a0d4aa6" class="cell" data-execution_count="13">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 import matplotlib.pyplot as plt
@@ -1465,8 +1469,8 @@ grangercausalitytests(diff_sent_df[["avg_sentiment", "acled_events"]], maxlag=4)
     np.float64(0.241360374164318),
     np.float64(95.0),
     1.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c0734bcad0&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c073483a50&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e4f84d0&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e6a84d0&gt;,
    array([[0., 1., 0.]])]),
  np.int64(2): ({'ssr_ftest': (np.float64(1.0851316115000536),
     np.float64(0.3421416753485346),
@@ -1482,8 +1486,8 @@ grangercausalitytests(diff_sent_df[["avg_sentiment", "acled_events"]], maxlag=4)
     np.float64(0.34214167534859974),
     np.float64(92.0),
     2.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c0735504d0&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c0735b9910&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820f0c5750&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e479290&gt;,
    array([[0., 0., 1., 0., 0.],
           [0., 0., 0., 1., 0.]])]),
  np.int64(3): ({'ssr_ftest': (np.float64(0.7932015620669088),
@@ -1500,8 +1504,8 @@ grangercausalitytests(diff_sent_df[["avg_sentiment", "acled_events"]], maxlag=4)
     np.float64(0.5008507982760071),
     np.float64(89.0),
     3.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c0734742d0&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c07346ee50&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820f0b7d50&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820f0b5710&gt;,
    array([[0., 0., 0., 1., 0., 0., 0.],
           [0., 0., 0., 0., 1., 0., 0.],
           [0., 0., 0., 0., 0., 1., 0.]])]),
@@ -1519,18 +1523,18 @@ grangercausalitytests(diff_sent_df[["avg_sentiment", "acled_events"]], maxlag=4)
     np.float64(0.6263475404488957),
     np.float64(86.0),
     4.0)},
-  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c073473190&gt;,
-   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x72c072b2a6d0&gt;,
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e50ba10&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x7f820e48c910&gt;,
    array([[0., 0., 0., 0., 1., 0., 0., 0., 0.],
           [0., 0., 0., 0., 0., 1., 0., 0., 0.],
           [0., 0., 0., 0., 0., 0., 1., 0., 0.],
           [0., 0., 0., 0., 0., 0., 0., 1., 0.]])])}</code></pre>
 </div>
 </div></div>
-<div id="08aa6050" class="cell markdown">
+<div id="058597a4" class="cell markdown">
 <p>Middle East ACLED conflict events significantly Granger-cause Iran news headline volume across all four weekly lags (p &lt; 0.05), while Iran headlines do not Granger-cause ACLED events (p &gt; 0.63 at every lag).</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [14]:</pre></div><div id="8941ae84" class="cell" data-execution_count="14">
+<div class="cell-container"><div class="cell-decorator"><pre>In [14]:</pre></div><div id="554516cb" class="cell" data-execution_count="14">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 import contextlib
@@ -1577,11 +1581,11 @@ print_granger_summary(
   Lag 4: F =  0.653, p = 0.6263  ns</code></pre>
 </div>
 </div></div>
-<div id="dd304473" class="cell markdown">
+<div id="7ddfbc00" class="cell markdown">
 <p>statistically significant - ACLED → Headlines (Volume)</p>
 <p>Not statistically significant: - Headlines → ACLED - Sentiment → ACLED - ACLED → Sentiment (Tone)</p>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [15]:</pre></div><div id="e2bce29f" class="cell" data-execution_count="15">
+<div class="cell-container"><div class="cell-decorator"><pre>In [15]:</pre></div><div id="7824e273" class="cell" data-execution_count="15">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 import contextlib
@@ -1628,7 +1632,7 @@ print_granger_summary(
   Lag 4: F =  0.653, p = 0.6263  ns</code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [16]:</pre></div><div id="0820db6c" class="cell" data-execution_count="16">
+<div class="cell-container"><div class="cell-decorator"><pre>In [16]:</pre></div><div id="21470451" class="cell" data-execution_count="16">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 import matplotlib.pyplot as plt
@@ -1726,6 +1730,8 @@ plt.show()</code></pre>
 <pre><code>
 [Stage 217:==============&gt;                                          (1 + 2) / 4]
 
+[Stage 217:============================&gt;                            (2 + 2) / 4]
+
 [Stage 217:==========================================&gt;              (3 + 1) / 4]
 
                                                                                 </code></pre>
@@ -1741,7 +1747,7 @@ plt.show()</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [17]:</pre></div><div id="33f6f209" class="cell" data-execution_count="17">
+<div class="cell-container"><div class="cell-decorator"><pre>In [17]:</pre></div><div id="befd7a4d" class="cell" data-execution_count="17">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 from functools import reduce
@@ -1764,16 +1770,26 @@ news_actor_event_spark = reduce(DataFrame.unionByName, news_actor_event_dfs)
 news_actor_event_spark.orderBy("actor1", F.desc("headline_count")).show(20, truncate=False)</code></pre>
 <div class="cell-output cell-output-stderr">
 <pre><code>
+[Stage 235:&gt;                                                        (0 + 1) / 1]
+
 [Stage 236:&gt;                                                        (0 + 1) / 1]
+
+[Stage 236:&gt;                (0 + 1) / 1][Stage 237:&gt;                (0 + 1) / 1]
 
 [Stage 237:&gt;                                                        (0 + 1) / 1]
 
 [Stage 238:&gt;                                                        (0 + 1) / 1]
 
+[Stage 238:&gt;                (0 + 1) / 1][Stage 239:&gt;                (0 + 1) / 1]
+
 [Stage 239:&gt;                                                        (0 + 1) / 1]
 
 [Stage 240:&gt;                                                        (0 + 1) / 1]
-26/12/11 22:44:45 WARN DAGScheduler: Broadcasting large task binary with size 1006.9 KiB</code></pre>
+
+[Stage 241:&gt;                                                        (0 + 1) / 1]
+
+[Stage 242:&gt;                                                        (0 + 1) / 1]
+26/12/11 23:06:21 WARN DAGScheduler: Broadcasting large task binary with size 1006.9 KiB</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>+------------------+--------------------------+--------------+-------------+---------------------------------+
@@ -1808,7 +1824,7 @@ only showing top 20 rows
                                                                                 </code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [18]:</pre></div><div id="3ac65219" class="cell" data-execution_count="18">
+<div class="cell-container"><div class="cell-decorator"><pre>In [18]:</pre></div><div id="9b1496ac" class="cell" data-execution_count="18">
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql import types as T
 import matplotlib.pyplot as plt
@@ -1867,20 +1883,20 @@ plt.savefig("news_actor1_vs_event_type.png", dpi=300, bbox_inches="tight")
 plt.show()</code></pre>
 <div class="cell-output cell-output-stderr">
 <pre><code>
-[Stage 251:&gt;                                                        (0 + 1) / 1]
+[Stage 250:&gt;                (0 + 1) / 1][Stage 251:&gt;                (0 + 1) / 1]
 
-[Stage 252:&gt;                (0 + 1) / 1][Stage 253:&gt;                (0 + 1) / 1]
+[Stage 252:&gt;                                                        (0 + 1) / 1]
 
 [Stage 252:&gt;  (0 + 1) / 1][Stage 253:&gt;  (0 + 1) / 1][Stage 254:&gt;  (0 + 0) / 1]
+
+[Stage 253:&gt;                (0 + 1) / 1][Stage 254:&gt;                (0 + 1) / 1]
 
 [Stage 254:&gt;                (0 + 1) / 1][Stage 255:&gt;                (0 + 1) / 1]
 
 [Stage 255:&gt;  (0 + 1) / 1][Stage 256:&gt;  (0 + 1) / 1][Stage 257:&gt;  (0 + 0) / 1]
 
 [Stage 256:&gt;                (0 + 1) / 1][Stage 257:&gt;                (0 + 1) / 1]
-
-[Stage 257:&gt;                                                        (0 + 1) / 1]
-26/12/11 22:44:47 WARN DAGScheduler: Broadcasting large task binary with size 1004.8 KiB
+26/12/11 23:06:24 WARN DAGScheduler: Broadcasting large task binary with size 1004.8 KiB
 
                                                                                 </code></pre>
 </div>
@@ -1892,7 +1908,7 @@ plt.show()</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [19]:</pre></div><div id="65e8a5ba" class="cell" data-execution_count="19">
+<div class="cell-container"><div class="cell-decorator"><pre>In [19]:</pre></div><div id="807a6ced" class="cell" data-execution_count="19">
 <pre><code>import matplotlib.pyplot as plt
 from pyspark.sql import functions as F
 from pyspark.sql import types as T

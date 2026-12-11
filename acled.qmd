@@ -7,8 +7,6 @@ For this project, I will apply time series analysis to US-Iran Conflict event da
 I am specifically trying to understand if there’s any interactivity between event data and news headlines. In this project, I pulled headline data from various news sources, and trying to determine if an increase of keywords in headlines  precede an ACLED event. I will conduct this analysis for various sets of keywords, selecting some that are directly related to the conflict, and others that are seemingly unrelated. 
 
 
-I think applying time series analysis to this data would be particularly interesting, as I am interested in seeing if there are any patterns in headline data that precede an increase of conflict. I will use Spark to analyze the data, and ideally build a system that can process event and headline data, and then produce an ARIMA model. 
-
 
 ```{python}
 import os
@@ -39,8 +37,6 @@ spark = (
 )
 
 df = spark.read.parquet("s3a://dsan6000-data/acled_events.parquet")
-df.show(40)
-
 ```
 
 EDA for the ACLED Data:
