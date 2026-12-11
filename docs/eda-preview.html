@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="generator" content="quarto-1.11.9">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+    <title>ACLED Final</title>
+    <style>
+      /* Default styles provided by pandoc.
+      ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+      */
+      span.smallcaps{font-variant: small-caps;}
+      div.columns{display: flex; gap: 1.5em;}
+      div.column{flex: auto;}
+      @media screen {
+      div.columns{gap: min(4vw, 1.5em);}
+      div.column{overflow-x: auto;}
+      }
+      div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+      ul.task-list{list-style: none;}
+      ul.task-list li input[type="checkbox"] {
+        width: 0.8em;
+        margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+        vertical-align: middle;
+      }
+    </style>
+
+    <style>
+      body.hypothesis-enabled #quarto-embed-header {
+        padding-right: 36px;
+      }
+
+      #quarto-embed-header {
+        height: 3em;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: solid 1px;
+      }
+
+      #quarto-embed-header h6 {
+        font-size: 1.1em;
+        padding-top: 0.6em;
+        margin-left: 1em;
+        margin-right: 1em;
+        font-weight: 400;
+      }
+
+      #quarto-embed-header a.quarto-back-link,
+      #quarto-embed-header a.quarto-download-embed {
+        font-size: 0.8em;
+        margin-top: 1em;
+        margin-bottom: 1em;
+        margin-left: 1em;
+        margin-right: 1em;
+      }
+
+      .quarto-back-container {
+        padding-left: 0.5em;
+        display: flex;
+      }
+
+      .headroom {
+          will-change: transform;
+          transition: transform 200ms linear;
+      }
+
+      .headroom--pinned {
+          transform: translateY(0%);
+      }
+
+      .headroom--unpinned {
+          transform: translateY(-100%);
+      }      
+    </style>
+
+    <script>
+    window.document.addEventListener("DOMContentLoaded", function () {
+
+      var header = window.document.querySelector("#quarto-embed-header");
+      // Inside the site header, the site navigation offsets the content
+      // and manages headroom
+      const inSiteHeader = header.parentElement.id === "quarto-header";
+      if (!inSiteHeader) {
+        const titleBannerEl = window.document.querySelector("body > #title-block-header");
+        if (titleBannerEl) {
+          titleBannerEl.style.paddingTop = header.clientHeight + "px";
+        }
+        const contentEl = window.document.getElementById('quarto-content');
+        for (const child of contentEl.children) {
+          child.style.paddingTop = header.clientHeight + "px";
+          child.style.marginTop = "1em";
+        }
+      }
+
+      // Use the article root if the `back` call doesn't work. This isn't perfect
+      // but should typically work
+      window.quartoBackToArticle = () => {
+        var currentUrl = window.location.href;
+        window.history.back();
+        setTimeout(() => {
+            // if location was not changed in 100 ms, then there is no history back
+            if(currentUrl === window.location.href){              
+                // redirect to site root
+                window.location.href = "index.html";
+            }
+        }, 100);
+      }
+
+      if (!inSiteHeader) {
+        const headroom = new window.Headroom(header, {
+          tolerance: 5,
+          onPin: function () {
+          },
+          onUnpin: function () {
+          },
+        });
+        headroom.init();
+      }
+    });
+    </script>
+
+    
+<script src="site_libs/manuscript-notebook/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-92e31fa1f4839dfbfde6c8304b7dc4cc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+     
+      </head>
+
+  <body class="quarto-notebook quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+    <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
+
+      <a href="index.html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> ACLED Final</h6>
+
+            <a href="./eda.qmd" class="btn btn-primary quarto-download-embed" download="eda.qmd">Download Source</a>
+          </nav>
+
+     <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">ACLED Final</h1>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+        
+        <div class="quarto-title-meta">
+
+                
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      </div>
+    </div>
+
+
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
+
+     <div id="dd477996" class="cell markdown">
+<p>For this project, I will apply time series analysis to US-Iran Conflict event data pulled from the ACLED database.</p>
+<p>I am specifically trying to understand if there’s any interactivity between event data and news headlines. In this project, I pulled headline data from various news sources, and trying to determine if an increase of keywords in headlines precede an ACLED event. I will conduct this analysis for various sets of keywords, selecting some that are directly related to the conflict, and others that are seemingly unrelated.</p>
+<p>I think applying time series analysis to this data would be particularly interesting, as I am interested in seeing if there are any patterns in headline data that precede an increase of conflict. I will use Spark to analyze the data, and ideally build a system that can process event and headline data, and then produce an ARIMA model.</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="be61c6f0" class="cell" data-execution_count="1">
+<pre><code>import os
+import sys
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+
+os.environ["JAVA_HOME"] = "/usr/lib/jvm/java-17-openjdk-amd64"
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
+
+spark = (
+    SparkSession.builder
+    .appName("S3SparkSession")
+    .master("local[*]")
+    .config(
+        "spark.jars.packages",
+        "org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262",
+    )
+    .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
+    .config(
+        "spark.hadoop.fs.s3a.aws.credentials.provider",
+        "org.apache.hadoop.fs.s3a.AnonymousAWSCredentialsProvider",
+    )
+    .config("spark.hadoop.fs.s3a.endpoint", "s3.us-east-1.amazonaws.com")
+    .getOrCreate()
+)
+
+df = spark.read.parquet("s3a://dsan6000-data/acled_events.parquet")
+df.show(40)</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>:: loading settings :: url = jar:file:/home/ubuntu/final.venv/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Ivy Default Cache set to: /home/ubuntu/.ivy2/cache
+The jars for the packages stored in: /home/ubuntu/.ivy2/jars
+org.apache.hadoop#hadoop-aws added as a dependency
+com.amazonaws#aws-java-sdk-bundle added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-bc7e8902-e093-408d-be0b-e7443a503ec1;1.0
+    confs: [default]
+    found org.apache.hadoop#hadoop-aws;3.3.4 in central
+    found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+    found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+:: resolution report :: resolve 399ms :: artifacts dl 21ms
+    :: modules in use:
+    com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+    org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+    org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+    ---------------------------------------------------------------------
+    |                  |            modules            ||   artifacts   |
+    |       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+    ---------------------------------------------------------------------
+    |      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+    ---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-bc7e8902-e093-408d-be0b-e7443a503ec1
+    confs: [default]
+    0 artifacts copied, 3 already retrieved (0kB/8ms)
+26/12/11 22:30:40 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/11 22:30:46 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+
+[Stage 0:&gt;                                                          (0 + 1) / 1]
+
+                                                                                
+26/12/11 22:30:52 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 1:&gt;                                                          (0 + 1) / 1]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+-------------+----------+----+--------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+------------------+---+---------------+--------------------+----------+----------------+----------------+--------------------+--------+---------+-------------+--------------------+--------------------+--------------------+----------+----+----------+
+|event_id_cnty|event_date|year|time_precision|       disorder_type|          event_type|      sub_event_type|              actor1|       assoc_actor_1|              inter1|              actor2|       assoc_actor_2|              inter2|         interaction|civilian_targeting|iso|         region|             country|    admin1|          admin2|          admin3|            location|latitude|longitude|geo_precision|              source|        source_scale|               notes|fatalities|tags| timestamp|
++-------------+----------+----+--------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+------------------+---+---------------+--------------------+----------+----------------+----------------+--------------------+--------+---------+-------------+--------------------+--------------------+--------------------+----------+----+----------+
+|         RWA3|1997-01-01|1997|             1|  Political violence|             Battles|         Armed clash|Military Forces o...|                NULL|        State forces|         Hutu Rebels|                NULL|         Rebel group|State forces-Rebe...|              NULL|646| Eastern Africa|              Rwanda|      West|      Nyamasheke|          Shangi|             Gafunzo| -2.3927|  29.0044|            1|        Local Source|       International|Security forces k...|         1|NULL|1618568810|
+|         ALG1|1997-01-01|1997|             1|  Political violence|Violence against ...|              Attack|GIA: Armed Islami...|                NULL|         Rebel group| Civilians (Algeria)|                NULL|           Civilians|Rebel group-Civil...|Civilian targeting| 12|Northern Africa|             Algeria|    Tipaza|        Douaouda|            NULL|            Douaouda| 36.6725|   2.7894|            1|       Algeria Watch|               Other|5 January: Behead...|         5|NULL|1582579226|
+|         SIE1|1997-01-01|1997|             3|Strategic develop...|Strategic develop...|Looting/property ...|RUF: Revolutionar...|                NULL|         Rebel group|Civilians (Sierra...|                NULL|           Civilians|Rebel group-Civil...|              NULL|694| Western Africa|        Sierra Leone|  Northern|       Tonkolili| Kholifa Rowalla|           Magburaka|  8.7167|   -11.95|            3|SL-LED; No Peace ...|Local partner-New...|             Looting|         0|NULL|1607978719|
+|         SIE4|1997-01-01|1997|             3|Strategic develop...|Strategic develop...|Looting/property ...|     Kamajor Militia|                NULL|   Political militia|Civilians (Sierra...|                NULL|           Civilians|Political militia...|              NULL|694| Western Africa|        Sierra Leone|  Southern|          Bonthe|  Nongoba Bullom|              Badjia|  7.4338| -12.2419|            2|No Peace Without ...|Local partner-New...|             Looting|         0|NULL|1607978767|
+|         SIE5|1997-01-01|1997|             3|Strategic develop...|Strategic develop...|Looting/property ...|     Kamajor Militia|                NULL|   Political militia|Civilians (Sierra...|                NULL|           Civilians|Political militia...|              NULL|694| Western Africa|        Sierra Leone|  Southern|              Bo|         Valunia|             Valunia|  8.3172| -11.7336|            2|No Peace Without ...|Local partner-New...|             Looting|         0|NULL|1607978771|
+|         SIE9|1997-01-01|1997|             3|Strategic develop...|Strategic develop...|Headquarters or b...|     Kamajor Militia|                NULL|   Political militia|                NULL|                NULL|                NULL|Political militia...|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|            Kori|              Taiama|  8.2013|   -12.06|            2|No Peace Without ...|Local partner-New...|                base|         0|NULL|1607978780|
+|         SUD1|1997-01-01|1997|             1|  Political violence|             Battles|         Armed clash|NDA: National Dem...|                NULL|         Rebel group|Military Forces o...|                NULL|        State forces|State forces-Rebe...|              NULL|729|Northern Africa|               Sudan|   Red Sea|            Haya|            NULL|         Hamashkoreb| 17.1522|  36.6813|            1|        Local Source|       International|NDA rebel forces ...|         0|NULL|1653349782|
+|         SUD2|1997-01-01|1997|             1|  Political violence|             Battles|         Armed clash|NDA: National Dem...|                NULL|         Rebel group|Military Forces o...|                NULL|        State forces|State forces-Rebe...|              NULL|729|Northern Africa|               Sudan|   Kassala|Madeinat Kassala|            NULL|             Kassala| 15.4296|  36.4105|            2| Inter Press Service|       International|Fighting between ...|         0|NULL|1653349782|
+|         UGA1|1997-01-01|1997|             3|  Political violence|             Battles|         Armed clash|Military Forces o...|                NULL|        State forces|LRA: Lords Resist...|                NULL|         Rebel group|State forces-Rebe...|              NULL|800| Eastern Africa|              Uganda|      Gulu|            Gulu|   Pece Division|                Gulu|  2.7667|  32.3056|            3|Africa Research B...|               Other|Ugandan army batt...|         4|NULL|1667943770|
+|         UGA2|1997-01-01|1997|             3|  Political violence|             Battles|         Armed clash|Military Forces o...|                NULL|        State forces|UFDF: Uganda Fede...|                NULL|         Rebel group|State forces-Rebe...|              NULL|800| Eastern Africa|              Uganda|   Mityana|         Mityana|Central Division|             Mityana|  0.4015|  32.0452|            3|Africa Research B...|               Other|Over 20 rebel gro...|         5|NULL|1667943770|
+|         SIE2|1997-01-01|1997|             3|  Political violence|             Battles|Government regain...|Military Forces o...|                NULL|        State forces|RUF: Revolutionar...|                NULL|         Rebel group|State forces-Rebe...|              NULL|694| Western Africa|        Sierra Leone|   Eastern|            Kono|           Gbane|               Mandu|  8.4642| -10.9332|            2|No Peace Without ...|Local partner-New...|Around 1 January ...|         0|NULL|1670286851|
+|         SIE3|1997-01-01|1997|             3|  Political violence|             Battles|         Armed clash|     Kamajor Militia|                NULL|   Political militia|RUF: Revolutionar...|                NULL|         Rebel group|Rebel group-Polit...|              NULL|694| Western Africa|        Sierra Leone|  Southern|              Bo|         Selenga|             Selenga|  8.1221| -11.7047|            2|No Peace Without ...|Local partner-New...|Around 1 January ...|         0|NULL|1670286851|
+|         SIE6|1997-01-01|1997|             3|  Political violence|Violence against ...|              Attack|Military Forces o...|                NULL|        State forces|Civilians (Sierra...|                NULL|           Civilians|State forces-Civi...|Civilian targeting|694| Western Africa|        Sierra Leone|  Southern|          Bonthe|          Imperi|         York Island|  7.5317| -12.4694|            2|No Peace Without ...|Local partner-New...|Around 1 January ...|         0|NULL|1670286851|
+|         SIE7|1997-01-01|1997|             3|  Political violence|             Battles|         Armed clash|     Kamajor Militia|                NULL|   Political militia|Military Forces o...|                NULL|        State forces|State forces-Poli...|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|         Fakunya|             Fakunya|   8.231|  -12.338|            2|SL-LED; No Peace ...|Local partner-New...|Around 1 January ...|         0|NULL|1670286851|
+|         SIE8|1997-01-01|1997|             3|Strategic develop...|Strategic develop...|Headquarters or b...|Military Forces o...|                NULL|        State forces|                NULL|                NULL|                NULL|   State forces only|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|            Kori|              Taiama|  8.2013|   -12.06|            2|No Peace Without ...|Local partner-New...|                base|         0|NULL|1678830926|
+|         CEN1|1997-01-01|1997|             1|  Political violence|             Battles|         Armed clash|Military Forces o...|Mutiny of Militar...|        State forces|Military Forces o...|                NULL|        State forces|State forces-Stat...|              NULL|140|  Middle Africa|Central African R...|    Bangui|          Bangui|Arrondissement 2|              Bangui|  4.3612|  18.5549|            1|          All Africa|            Regional|4 deaths reported...|         2|NULL|1714437981|
+|         ANG1|1997-01-01|1997|             3|  Political violence|Violence against ...|              Attack|UNITA: National U...|                NULL|   Political militia|  Civilians (Angola)|                NULL|           Civilians|Political militia...|Civilian targeting| 24|  Middle Africa|              Angola|       Bie|        Chitembo|          Mumbue|              Mumbue|   -13.9|     17.3|            1|   Angola Cronologia|            National|30 cadavers found...|        30|NULL|1743467517|
+|         ANG2|1997-01-01|1997|             3|  Political violence|Violence against ...|              Attack|UNITA: National U...|                NULL|   Political militia|  Civilians (Angola)|                NULL|           Civilians|Political militia...|Civilian targeting| 24|  Middle Africa|              Angola|       Bie|           Cuito|          Trumba|               Cuito|-12.3833|  16.9333|            3|Diario de Noticia...|            National|The total number ...|        10|NULL|1743467524|
+|         ALG2|1997-01-02|1997|             1|  Political violence|Violence against ...|              Attack|GIA: Armed Islami...|                NULL|         Rebel group| Civilians (Algeria)|                NULL|           Civilians|Rebel group-Civil...|Civilian targeting| 12|Northern Africa|             Algeria|  Relizane|         Mazouna|            NULL|            Hassasna| 36.1333|   0.8833|            1|       Algeria Watch|               Other|Two citizens were...|         2|NULL|1582579226|
+|         LBY1|1997-01-02|1997|             1|  Political violence|Violence against ...|              Attack|Military Forces o...|                NULL|        State forces|Civilians (Intern...|Government of the...|           Civilians|State forces-Civi...|Civilian targeting|434|Northern Africa|               Libya|      East|       Al Kufrah|            NULL|           Al Kufrah|  24.167|    23.27|            2|             Reuters|       International|The government of...|         8|NULL|1685401321|
+|         CEN2|1997-01-02|1997|             1|  Political violence|             Battles|         Armed clash|Military Forces o...|Mutiny of Militar...|        State forces|Military Forces o...|                NULL|        State forces|State forces-Stat...|              NULL|140|  Middle Africa|Central African R...|    Bangui|          Bangui|Arrondissement 2|              Bangui|  4.3612|  18.5549|            1|          All Africa|            Regional|4 deaths reported...|         2|NULL|1714437983|
+|         ALG3|1997-01-03|1997|             1|  Political violence|Violence against ...|              Attack|GIA: Armed Islami...|                NULL|         Rebel group| Civilians (Algeria)|                NULL|           Civilians|Rebel group-Civil...|Civilian targeting| 12|Northern Africa|             Algeria|     Saida|            Youb|            NULL|       Hassi El Abed| 34.9664|  -0.2903|            1|       Algeria Watch|               Other|Two citizens were...|         2|NULL|1582579226|
+|         EGY1|1997-01-03|1997|             1|  Political violence|             Battles|         Armed clash|Police Forces of ...|                NULL|        State forces|Al-Gamaa al-Islam...|                NULL|         Rebel group|State forces-Rebe...|              NULL|818|Northern Africa|               Egypt|     Menia|      Menia City|            NULL|               Minya| 28.1099|  30.7503|            1|             Reuters|       International|Egyptian police s...|         1|NULL|1618528465|
+|        SIE13|1997-01-03|1997|             1|  Political violence|             Battles|         Armed clash|     Kamajor Militia|                NULL|   Political militia|Military Forces o...|                NULL|        State forces|State forces-Poli...|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|            Kori|              Taiama|  8.2013|   -12.06|            2|No Peace Without ...|Local partner-New...|On 3 January 1997...|         0|NULL|1669071203|
+|        SIE10|1997-01-03|1997|             2|Strategic develop...|Strategic develop...|Non-violent trans...|Military Forces o...|                NULL|        State forces|                NULL|                NULL|                NULL|   State forces only|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|            Kori|               Fogbo|  8.3019|   -12.04|            2|No Peace Without ...|Local partner-New...|Around 3 January ...|         0|NULL|1678830926|
+|        SIE11|1997-01-03|1997|             2|Strategic develop...|Strategic develop...|Looting/property ...|Military Forces o...|                NULL|        State forces|Civilians (Sierra...|                NULL|           Civilians|State forces-Civi...|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|            Kori|               Fogbo|  8.3019|   -12.04|            2|No Peace Without ...|Local partner-New...|             Looting|         0|NULL|1678830926|
+|        SIE12|1997-01-03|1997|             2|Strategic develop...|Strategic develop...|Non-violent trans...|Military Forces o...|                NULL|        State forces|                NULL|                NULL|                NULL|   State forces only|              NULL|694| Western Africa|        Sierra Leone|  Southern|         Moyamba|            Kori|               Njala|  8.1121| -12.0752|            2|No Peace Without ...|Local partner-New...|Around 3 January ...|         0|NULL|1678830926|
+|         RWA4|1997-01-04|1997|             1|  Political violence|             Battles|         Armed clash|Military Forces o...|                NULL|        State forces|Unidentified Arme...|                NULL|   Political militia|State forces-Poli...|              NULL|646| Eastern Africa|              Rwanda|     North|          Burera|          Kinoni|      Colline Kinoni|  -1.435|  29.7267|            1|        Local Source|       International|Government soldie...|         9|NULL|1618568820|
+|         ALG4|1997-01-04|1997|             1|  Political violence|Violence against ...|              Attack|GIA: Armed Islami...|                NULL|         Rebel group| Civilians (Algeria)|                NULL|           Civilians|Rebel group-Civil...|Civilian targeting| 12|Northern Africa|             Algeria|     Blida|           Blida|            NULL|               Blida| 36.4686|   2.8289|            1|       Algeria Watch|               Other|4 January: 16 cit...|        16|NULL|1582579226|
+|         SUD3|1997-01-04|1997|             1|Political violenc...|            Protests|Excessive force a...|  Protesters (Sudan)|NUP: National Umm...|          Protesters|Police Forces of ...|                NULL|        State forces|State forces-Prot...|Civilian targeting|729|Northern Africa|               Sudan|  Khartoum|        Khartoum|            NULL|Khartoum - Unspec...| 15.5699|  32.5532|            1|                 AFP|       International|Police used gunfi...|         0|NULL|1784590752|
+|         SUD4|1997-01-04|1997|             1|  Political violence|Violence against ...|              Attack|NDA: National Dem...|                NULL|         Rebel group|   Civilians (Sudan)|NUP: National Umm...|           Civilians|Rebel group-Civil...|Civilian targeting|729|Northern Africa|               Sudan|  Khartoum|        Khartoum|            NULL|Khartoum - Unspec...| 15.5699|  32.5532|            3|                 AFP|       International|Members of the ND...|         7|NULL|1782778875|
+|         RWA5|1997-01-05|1997|             1|  Political violence|             Battles|         Armed clash|Military Forces o...|                NULL|        State forces|Unidentified Arme...|                NULL|   Political militia|State forces-Poli...|              NULL|646| Eastern Africa|              Rwanda|     North|          Burera|          Kinoni|      Colline Kinoni|  -1.435|  29.7267|            1|        Local Source|       International|Government soldie...|         9|NULL|1618568827|
+|         RWA6|1997-01-05|1997|             1|  Political violence|Violence against ...|              Attack|Unidentified Arme...|                NULL|   Political militia|  Civilians (Rwanda)|   Teachers (Rwanda)|           Civilians|Political militia...|Civilian targeting|646| Eastern Africa|              Rwanda|     South|         Muhanga|       Nyamabuye|            Gitarama| -2.0744|  29.7567|            1|        Local Source|       International|A teacher and his...|         9|NULL|1618568837|
+|         BUR2|1997-01-05|1997|             1|  Political violence|Violence against ...|              Attack|Military Forces o...|                NULL|        State forces| Civilians (Burundi)|                NULL|           Civilians|State forces-Civi...|Civilian targeting|108| Eastern Africa|             Burundi|  Muramvya|        Rutegama|           Cumba|            Rutegama| -3.3064|  29.7453|            1|             Reuters|       International|Burundian soldier...|        83|NULL|1582579226|
+|         ALG5|1997-01-05|1997|             1|  Political violence|Violence against ...|              Attack|GIA: Armed Islami...|                NULL|         Rebel group| Civilians (Algeria)|                NULL|           Civilians|Rebel group-Civil...|Civilian targeting| 12|Northern Africa|             Algeria|    Tipaza|        Douaouda|            NULL|            Douaouda| 36.6725|   2.7894|            1|       Algeria Watch|               Other|5 January: Killin...|        18|NULL|1582579226|
+|         BUR1|1997-01-05|1997|             1|  Political violence|Violence against ...|              Attack|Military Forces o...|                NULL|        State forces| Civilians (Burundi)|                NULL|           Civilians|State forces-Civi...|Civilian targeting|108| Eastern Africa|             Burundi|  Muramvya|        Muramvya|   Centre Urbain|            Muramvya| -3.2696|  29.6079|            1|Africa Research B...|               Other|Operation by Buru...|       404|NULL|1621903733|
+|         SAF1|1997-01-05|1997|             1|  Political violence|Explosions/Remote...|Remote explosive/...|BAT: Boere Attack...|                NULL|   Political militia|Civilians (South ...|                NULL|           Civilians|Political militia...|Civilian targeting|710|Southern Africa|        South Africa|North West|        Bojanala|      Rustenburg|          Rustenburg|-25.6667|    27.25|            1|             Reuters|       International|The Boere Attack ...|         4|NULL|1632239615|
+|         CEN3|1997-01-05|1997|             1|  Political violence|Violence against ...|              Attack|Military Forces o...|                NULL|External/Other fo...|Civilians (Centra...|                NULL|           Civilians|External/Other fo...|Civilian targeting|140|  Middle Africa|Central African R...|    Bangui|          Bangui|Arrondissement 2|              Bangui|  4.3612|  18.5549|            1|             Reuters|       International|rebels claim fren...|         0|NULL|1714437986|
+|         CEN4|1997-01-05|1997|             1|  Political violence|             Battles|         Armed clash|Mutiny of Militar...|Military Forces o...|        State forces|Military Forces o...|                NULL|External/Other fo...|State forces-Exte...|              NULL|140|  Middle Africa|Central African R...|    Bangui|          Bangui|Arrondissement 2|              Bangui|  4.3612|  18.5549|            1|      New York Times|       International|French troops kil...|         0|NULL|1714437987|
+|         RWA7|1997-01-06|1997|             1|  Political violence|Violence against ...|              Attack|Unidentified Arme...|                NULL|   Political militia|  Civilians (Rwanda)|                NULL|           Civilians|Political militia...|Civilian targeting|646| Eastern Africa|              Rwanda|      West|       Ngororero|          Nyange|              Kivumu| -2.0466|  29.5969|            1|        Local Source|       International|Unidentified gunm...|         2|NULL|1618568847|
++-------------+----------+----+--------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+------------------+---+---------------+--------------------+----------+----------------+----------------+--------------------+--------+---------+-------------+--------------------+--------------------+--------------------+----------+----+----------+
+only showing top 40 rows
+</code></pre>
+</div>
+</div></div>
+<div id="77a7b26d" class="cell markdown">
+<p>EDA for the ACLED Data:</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="ae60b948" class="cell" data-execution_count="2">
+<pre><code>import matplotlib.pyplot as plt
+import pandas as pd
+from pyspark.sql import functions as F
+import seaborn as sns
+
+# filtering for middle east 
+weekly_spark_df = (
+    df.filter(F.col("region") == "Middle East")
+    .withColumn("week", F.to_date(F.date_trunc("week", F.col("event_date"))))
+    .groupBy("week", "country")
+    .count()
+)
+
+# convert to pd
+weekly_counts = weekly_spark_df.toPandas()
+weekly_counts["week"] = pd.to_datetime(weekly_counts["week"])
+
+weekly_counts = (
+    weekly_counts.set_index(["week", "country"])["count"]
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name="count")
+)
+
+# 3. Plot with Seaborn
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=weekly_counts,
+    x="week",
+    y="count",
+    hue="country",
+)
+
+plt.title("ACLED Events by Country (Middle East)")
+plt.xlabel("Year")
+plt.ylabel("Event Count")
+plt.xticks(rotation=45)
+plt.legend(title="Country", bbox_to_anchor=(1.05, 1), loc="upper left")
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("middle_east_acled_events.png", dpi=300)
+plt.show()</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 2:&gt;                                                          (0 + 2) / 4]
+
+[Stage 2:==============&gt;                                            (1 + 2) / 4]
+
+[Stage 2:=============================&gt;                             (2 + 2) / 4]
+
+[Stage 2:============================================&gt;              (3 + 1) / 4]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-3-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="eda_files/figure-html/cell-3-output-2.png" width="1148" height="568" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="69addcec" class="cell" data-execution_count="3">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+event_type_table = (
+    df.filter(F.col("region") == "Middle East")
+    .groupBy("event_type")
+    .count()
+    .orderBy(F.desc("count"))
+)
+
+event_type_table.show(truncate=False)
+
+country_table = (
+    weekly_spark_df.groupBy("Country").count().orderBy(F.desc("count"))
+)
+country_table.show(truncate=False)</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 5:&gt;                                                          (0 + 2) / 4]
+
+[Stage 5:==============&gt;                                            (1 + 2) / 4]
+
+[Stage 5:=============================&gt;                             (2 + 2) / 4]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+--------------------------+------+
+|event_type                |count |
++--------------------------+------+
+|Explosions/Remote violence|209961|
+|Protests                  |133336|
+|Battles                   |82322 |
+|Strategic developments    |55152 |
+|Riots                     |43463 |
+|Violence against civilians|32525 |
++--------------------------+------+
+</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 8:&gt;                                                          (0 + 2) / 4]
+
+[Stage 8:==============&gt;                                            (1 + 2) / 4]
+
+[Stage 8:=============================&gt;                             (2 + 2) / 4]
+
+[Stage 8:============================================&gt;              (3 + 1) / 4]</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+--------------------+-----+
+|Country             |count|
++--------------------+-----+
+|Yemen               |561  |
+|Turkey              |509  |
+|Iraq                |509  |
+|Iran                |509  |
+|Palestine           |509  |
+|Lebanon             |509  |
+|Israel              |507  |
+|Bahrain             |496  |
+|Jordan              |459  |
+|Syria               |457  |
+|Saudi Arabia        |386  |
+|Kuwait              |100  |
+|Qatar               |40   |
+|United Arab Emirates|30   |
+|Oman                |25   |
++--------------------+-----+
+</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+                                                                                </code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="70fb3af6" class="cell" data-execution_count="4">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+
+# 1. Filter to Middle East and group by country and event_type in PySpark
+event_counts_spark_df = (
+    df.filter(F.col("region") == "Middle East")
+    .groupBy("country", "event_type")
+    .count()
+)
+
+# 2. Convert to Pandas and pivot into a country x event_type matrix
+stacked_data = (
+    event_counts_spark_df.toPandas()
+    .pivot(index="country", columns="event_type", values="count")
+    .fillna(0)
+)
+
+# Sort countries so the largest total appears at the top of the horizontal bars
+stacked_data = stacked_data.loc[
+    stacked_data.sum(axis=1).sort_values(ascending=True).index
+]
+
+# 3. Plot horizontal stacked bar chart
+ax = stacked_data.plot(
+    kind="barh",
+    stacked=True,
+    figsize=(12, 7),
+    colormap="Set2",
+    width=0.8,
+)
+
+plt.title("ACLED Events by Country and Event Type (Middle East)")
+plt.xlabel("Event Count")
+plt.ylabel("Country")
+plt.legend(title="Event Type", bbox_to_anchor=(1.02, 1), loc="upper left")
+plt.grid(True, axis="x", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("middle_east_event_stacked_bar.png", dpi=300)
+plt.show()
+
+# 1. Read the CSV and clean the RSS timestamp ("Mon, 27 Nov 2023 17:00:05 GM" -&gt; "27 Nov 2023 17:00:05")
+iran_headlines_spark = (
+    spark.read.option("header", True)
+    .option("multiLine", True)
+    .option("escape", '"')
+    .csv("iran_headlines_2023_to_2026.csv")
+)
+
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+# 2. Truncate to Month Start ('MS') and count headlines per month in PySpark
+monthly_spark_df = (
+    iran_headlines_spark.withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("month", F.to_date(F.date_trunc("month", F.col("published_ts"))))
+    .groupBy("month")
+    .count()
+    .orderBy("month")
+)
+
+# 3. Convert to Pandas and ensure any missing months are filled with 0
+monthly_counts = monthly_spark_df.toPandas()
+monthly_counts["month"] = pd.to_datetime(monthly_counts["month"])
+monthly_counts = (
+    monthly_counts.set_index("month")
+    .resample("MS")
+    .sum()
+    .fillna(0)
+    .reset_index()
+)
+
+# 4. Plot with Seaborn
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=monthly_counts,
+    x="month",
+    y="count",
+)
+
+plt.title("Iran News headlines by Count (Oct 2023 - Nov 2026)")
+plt.xlabel("Year")
+plt.ylabel("Count")
+plt.xticks(rotation=45)
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_count.png", dpi=300)
+plt.show()
+
+
+# 1. Group by source, sort highest-to-lowest, and take the top 50 in PySpark
+source_counts_spark = (
+    iran_headlines_spark.filter(
+        F.col("source").isNotNull() &amp; (F.col("source") != "")
+    )
+    .groupBy("source")
+    .count()
+    .orderBy(F.desc("count"))
+    .limit(50)
+)
+
+# 2. Convert the 50-row summary table to Pandas
+source_counts = source_counts_spark.toPandas()
+
+# 3. Plot with Seaborn
+plt.figure(figsize=(16, 8))
+sns.barplot(
+    data=source_counts,
+    x="source",
+    y="count",
+)
+
+plt.title("Iran News headlines by Source - Top 50 (Oct 2023 - Nov 2026)")
+plt.xlabel("News Source")  # Updated from 'Year' to match the x-axis values
+plt.ylabel("Count")
+plt.xticks(rotation=45, ha="right")
+plt.grid(True, axis="y", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_source.png", dpi=300)
+plt.show()
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. Clean the RSS timestamp string ("Mon, 27 Nov 2023 17:00:05 GM" -&gt; "27 Nov 2023 17:00:05")
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+# 2. Trim source names, filter to The New York Times &amp; Al Jazeera, and group by month-end ('ME') in PySpark
+trend_spark_df = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("published_at", F.last_day(F.col("published_ts")))
+    .groupBy("published_at", "source")
+    .count()
+    .orderBy("published_at")
+)
+
+# 3. Convert to Pandas and fill any missing (month, source) combinations with 0
+trend_df = trend_spark_df.toPandas()
+trend_df["published_at"] = pd.to_datetime(trend_df["published_at"])
+
+trend_df = (
+    trend_df.set_index(["published_at", "source"])["count"]
+    .unstack(fill_value=0)
+    .stack()
+    .reset_index(name="count")
+)
+
+# 4. Plot with Seaborn
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=trend_df,
+    x="published_at",
+    y="count",
+    hue="source",
+)
+
+plt.xlabel("Published Date")
+plt.ylabel("Article Count")
+plt.title("The New York Times vs. Al Jazeera total headlines over time")
+plt.xticks(rotation=45)
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_AP_Al_Jazeera.png", dpi=300)
+plt.show()</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 14:&gt;                                                         (0 + 2) / 4]
+
+[Stage 14:=============================&gt;                            (2 + 2) / 4]
+
+[Stage 14:===========================================&gt;              (3 + 1) / 4]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="eda_files/figure-html/cell-5-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="eda_files/figure-html/cell-5-output-2.png" width="1154" height="662" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="eda_files/figure-html/cell-5-output-3.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="eda_files/figure-html/cell-5-output-3.png" width="1144" height="569" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="eda_files/figure-html/cell-5-output-4.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="eda_files/figure-html/cell-5-output-4.png" width="1523" height="774" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="eda_files/figure-html/cell-5-output-5.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="eda_files/figure-html/cell-5-output-5.png" width="1141" height="568" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="b70cef65" class="cell" data-execution_count="5">
+<pre><code>import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+from pyspark.sql.types import DoubleType
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. Clean RSS timestamps ("Mon, 27 Nov 2023 17:00:05 GM" -&gt; "27 Nov 2023 17:00:05")
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+# 2. Define a PySpark pandas_udf to score headline sentiment (-1.0 = most negative, +1.0 = most positive)
+@F.pandas_udf(DoubleType())
+def vader_compound_udf(texts: pd.Series) -&gt; pd.Series:
+    analyzer = SentimentIntensityAnalyzer()
+    return texts.fillna("").apply(lambda x: analyzer.polarity_scores(str(x))["compound"])
+
+# 3. Filter to The New York Times &amp; Al Jazeera, strip trailing " - Source", score sentiment, and aggregate by month-end
+sentiment_spark_df = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("published_at", F.last_day(F.col("published_ts")))
+    .withColumn("clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", ""))
+    .withColumn("sentiment_score", vader_compound_udf(F.col("clean_title")))
+    .groupBy("published_at", "source")
+    .agg(
+        F.avg("sentiment_score").alias("avg_sentiment"),
+        F.count("*").alias("article_count"),
+    )
+    .orderBy("published_at")
+)
+
+# 4. Convert the small monthly summary table to Pandas
+sentiment_df = sentiment_spark_df.toPandas()
+sentiment_df["published_at"] = pd.to_datetime(sentiment_df["published_at"])
+
+# 5. Plot average sentiment over time
+plt.figure(figsize=(12, 6))
+sns.lineplot(
+    data=sentiment_df,
+    x="published_at",
+    y="avg_sentiment",
+    hue="source",
+    marker="o",
+)
+
+plt.axhline(0, color="gray", linestyle="--", linewidth=1, alpha=0.7)  # Neutral baseline
+plt.title("The New York Times vs. Al Jazeera: Monthly Average Headline Sentiment Over Time")
+plt.xlabel("Published Date")
+plt.ylabel("Average VADER Compound Sentiment (-1 to +1)")
+plt.xticks(rotation=45)
+plt.legend(title="Source")
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("iran_headlines_sentiment_over_time.png", dpi=300)
+plt.show()</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 37:&gt;                                                         (0 + 1) / 1]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-6-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="eda_files/figure-html/cell-6-output-2.png" width="1142" height="568" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+<div id="8ce8ef4d" class="cell markdown">
+<p>Sentiment and event type, mapped by each news service</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="8e09a9b5" class="cell" data-execution_count="6">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. VADER sentiment UDF
+analyzer = SentimentIntensityAnalyzer()
+
+
+@F.udf(returnType=T.DoubleType())
+def get_vader_compound(text):
+    if not text:
+        return 0.0
+    return float(analyzer.polarity_scores(text)["compound"])
+
+
+# 2. Clean source &amp; title, score sentiment, and map headlines to ACLED-style event categories
+headlines_enriched = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn("clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", ""))
+    .withColumn("title_lower", F.lower(F.col("clean_title")))
+    .withColumn("sentiment_score", get_vader_compound(F.col("clean_title")))
+    .withColumn(
+        "event_type",
+        F.when(
+            F.col("title_lower").rlike(
+                r"airstrike|strike|missile|drone|bomb|shelling|explosion|rocket|attack|raid|blast|detonat|mortar|artillery|munitions|ordnance|warhead|ballistic|shrapnel|grenade|torpedo|interceptor|sortie|bombard|barrage|blitz|offensive|incursion|ambush|assault|skirmish|clash|engagement|firefight|sniper|gunfire|casualt|fatalit|interdict|retaliat|escalat|hostilit"
+            ),
+            "Explosions/Remote violence",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"clash|battle|fighting|troops|military|soldier|war|offensive|operation|incursion|combat|warfare|conflict|skirmish|engagement|firefight|siege|campaign|frontline|theater|army|forces|infantry|regiment|battalion|brigade|platoon|militia|paramilitary|insurgent|guerrilla|mercenar|deploy|mobiliz|invad|invasion|occupy|occupation|annex|advance|retreat|counteroffensive|ambush|raid|assault|hostilit|casualt"
+            ),
+            "Battles",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"protest|demonstrat|rally|march|unrest|student|strike|riot|uprising|revolt|rebellion|boycott|sit-in|walkout|picket|agitat|mobiliz|activis|dissent|insurgen|mutiny|clash|disturbance|outcry|resistance|campaign|petition|vigil|blockade|occupy|occupation|upheaval|turmoil|civil disobedience"
+            ),
+            "Protests",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"riot|looting|mob|violent clash|unrest|civil disorder|disturbance|melee|brawl|scuffle|rampage|vandal|arson|pillag|ransack|plunder|maraud|storm|breach|stampede|chaos|mayhem|anarchy|turmoil|upheaval|lawless|insurrection|uprising|revolt|agitator|instigator|hooligan|tear gas|curfew|crackdown"
+            ),
+            "Riots",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"civilian|hostage|kidnap|abduct|execute|assassina|kill|noncombatant|bystander|innocent|victim|casualt|fatalit|captive|detain|imprison|seize|ransom|abduction|snatch|disappear|murder|slay|slain|massacre|slaughter|butcher|lynch|behead|gunned down|shot dead|fatal|homicide|femicide|genocide|atrocity|atrocities|war crime|summary execution|targeted killing|extortion"
+            ),
+            "Violence against civilians",
+        )
+        .when(
+            F.col("title_lower").rlike(
+                r"talk|negotiat|deal|ceasefire|sanction|diploma|summit|treaty|agreement|warn|threat|truce|armistice|accord|pact|settlement|resolution|mediat|arbitrat|brokering|dialogue|parley|envoy|ambassador|delegat|minister|bilateral|multilateral|concess|compromis|ratif|signatory|embargo|tariff|blacklist|freeze|penalt|ultimatum|deter|condemn|denounc|retaliat|coerc|de-escalat|peacekeeping"
+
+            ),
+            "Strategic developments",
+        )
+        .otherwise("Other / General Coverage"),
+    )
+)
+
+# 3. Aggregate average sentiment &amp; article count by news service and event type
+summary_spark = (
+    headlines_enriched.groupBy("source", "event_type")
+    .agg(
+        F.count("*").alias("article_count"),
+        F.round(F.avg("sentiment_score"), 3).alias("avg_sentiment"),
+        F.round(
+            F.avg(F.when(F.col("sentiment_score") &lt;= -0.05, 1).otherwise(0)) * 100,
+            1,
+        ).alias("pct_negative"),
+    )
+    .orderBy("source", F.desc("article_count"))
+)
+
+summary_spark.show(truncate=False)
+
+# 4. Visualize Average Sentiment by Event Type &amp; News Service
+summary_pd = summary_spark.toPandas()
+
+plt.figure(figsize=(12, 6))
+sns.barplot(
+    data=summary_pd,
+    x="event_type",
+    y="avg_sentiment",
+    hue="source",
+    palette="Set2",
+)
+
+plt.axhline(0, color="gray", linestyle="--", linewidth=1, alpha=0.7)
+plt.title("Average Headline Sentiment by Event Type and News Service")
+plt.xlabel("Mapped Event Type")
+plt.ylabel("Average VADER Sentiment (-1 to +1)")
+plt.xticks(rotation=30, ha="right")
+plt.legend(title="News Service")
+plt.grid(True, axis="y", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("sentiment_by_event_type_and_source.png", dpi=300)
+plt.show()</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>+------------------+--------------------------+-------------+-------------+------------+
+|source            |event_type                |article_count|avg_sentiment|pct_negative|
++------------------+--------------------------+-------------+-------------+------------+
+|Al Jazeera        |Explosions/Remote violence|33           |-0.496       |87.9        |
+|Al Jazeera        |Battles                   |26           |-0.423       |80.8        |
+|Al Jazeera        |Other / General Coverage  |15           |-0.132       |33.3        |
+|Al Jazeera        |Strategic developments    |13           |-0.093       |30.8        |
+|Al Jazeera        |Protests                  |3            |-0.034       |33.3        |
+|Al Jazeera        |Violence against civilians|1            |-0.802       |100.0       |
+|The New York Times|Battles                   |22           |-0.477       |81.8        |
+|The New York Times|Other / General Coverage  |20           |-0.206       |60.0        |
+|The New York Times|Explosions/Remote violence|20           |-0.234       |75.0        |
+|The New York Times|Strategic developments    |4            |-0.142       |50.0        |
+|The New York Times|Protests                  |2            |0.0          |0.0         |
++------------------+--------------------------+-------------+-------------+------------+
+</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-7-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img src="eda_files/figure-html/cell-7-output-2.png" width="1138" height="570" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="e2961a4d" class="cell" data-execution_count="7">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+# Sum by source
+print(summary_pd.groupby("source")["article_count"].sum())
+
+# Grand total
+print("Total articles:", summary_pd["article_count"].sum())</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>source
+Al Jazeera            91
+The New York Times    68
+Name: article_count, dtype: int64
+Total articles: 159</code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="d1da2ddd" class="cell" data-execution_count="8">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+# 1. Count all rows in the original CSV for The New York Times and Al Jazeera separately
+source_counts = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .groupBy("source")
+    .count()
+)
+
+source_counts.show(truncate=False)
+
+# 2. Combined total across both The New York Times and Al Jazeera
+combined_total = source_counts.agg(F.sum("count")).collect()[0][0]
+print("Total articles from The New York Times + Al Jazeera:", combined_total)</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>+------------------+-----+
+|source            |count|
++------------------+-----+
+|The New York Times|68   |
+|Al Jazeera        |91   |
++------------------+-----+
+
+Total articles from The New York Times + Al Jazeera: 159</code></pre>
+</div>
+</div></div>
+<div id="30dafa20" class="cell markdown">
+<p>Text classification / topic modeling comparing The New York Times and Al Jazeera framing</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="91201255" class="cell" data-execution_count="9">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from pyspark.ml import Pipeline
+from pyspark.ml.classification import LogisticRegression
+from pyspark.ml.evaluation import BinaryClassificationEvaluator
+from pyspark.ml.feature import (
+    CountVectorizer,
+    IDF,
+    RegexTokenizer,
+    StopWordsRemover,
+    StringIndexer,
+)
+from pyspark.sql import functions as F
+
+# 1. Prepare clean headline dataset (strip trailing "- Source" so model cannot cheat)
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+ml_df = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn(
+        "clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", "")
+    )
+    .select("source", "clean_title")
+    .dropna()
+)
+
+# 2. Build PySpark ML Pipeline
+label_indexer = StringIndexer(inputCol="source", outputCol="label")
+tokenizer = RegexTokenizer(
+    inputCol="clean_title", outputCol="raw_words", pattern=r"\W+"
+)
+stopwords = StopWordsRemover(
+    inputCol="raw_words",
+    outputCol="words",
+    stopWords=StopWordsRemover.loadDefaultStopWords("english")
+    + ["ap", "al", "jazeera", "news", "says", "say"],
+)
+cv = CountVectorizer(
+    inputCol="words", outputCol="tf", vocabSize=2000, minDF=3
+)
+idf = IDF(inputCol="tf", outputCol="features")
+lr = LogisticRegression(
+    featuresCol="features", labelCol="label", regParam=0.1, maxIter=50
+)
+
+pipeline = Pipeline(
+    stages=[label_indexer, tokenizer, stopwords, cv, idf, lr]
+)
+
+# 3. Train / Test Split &amp; Evaluate
+train_df, test_df = ml_df.randomSplit([0.8, 0.2], seed=42)
+model = pipeline.fit(train_df)
+predictions = model.transform(test_df)
+
+evaluator = BinaryClassificationEvaluator(
+    labelCol="label", metricName="areaUnderROC"
+)
+print(f"Test ROC-AUC: {evaluator.evaluate(predictions):.3f}")
+
+# 4. Extract Top Framing Words for Each Outlet
+labels = model.stages[0].labels  # Index 0 vs Index 1 mapping
+vocab = model.stages[3].vocabulary
+weights = model.stages[5].coefficients.toArray()
+
+word_weights = pd.DataFrame({"word": vocab, "weight": weights})
+
+print(f"\nTop 15 words most associated with {labels[1]} (positive weights):")
+print(word_weights.sort_values("weight", ascending=False).head(15).to_string(index=False))
+
+print(f"\nTop 15 words most associated with {labels[0]} (negative weights):")
+print(word_weights.sort_values("weight", ascending=True).head(15).to_string(index=False))</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 72:&gt;                                                         (0 + 1) / 1]
+
+                                                                                
+26/12/11 22:31:36 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.JNIBLAS
+26/12/11 22:31:36 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.VectorBLAS</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Test ROC-AUC: 0.949
+
+Top 15 words most associated with The New York Times (positive weights):
+     word   weight
+published 0.737561
+        u 0.650695
+  opinion 0.514361
+    trump 0.512580
+     2024 0.425019
+     2025 0.420475
+     fire 0.306708
+    found 0.293572
+  leaders 0.289127
+      war 0.279788
+    power 0.255505
+    cease 0.230660
+    china 0.210054
+attacking 0.188219
+   weighs 0.172011
+
+Top 15 words most associated with Al Jazeera (negative weights):
+     word    weight
+     iran -4.951043
+       us -0.963076
+    warns -0.474023
+netanyahu -0.430483
+   attack -0.341296
+sanctions -0.323246
+      get -0.319663
+    syria -0.318151
+ tensions -0.303463
+ snapback -0.300557
+  bahrain -0.289385
+   killed -0.282753
+   hormuz -0.277327
+     june -0.275718
+   israel -0.269658</code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="8001aab9" class="cell" data-execution_count="10">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from pyspark.ml import Pipeline
+from pyspark.ml.clustering import LDA
+from pyspark.ml.feature import CountVectorizer, RegexTokenizer, StopWordsRemover
+from pyspark.sql import functions as F
+
+# 1. Add 'iran' and 'iranian' to stopwords so topics separate by sub-theme rather than collapsing
+custom_stops = StopWordsRemover.loadDefaultStopWords("english") + [
+    "ap",
+    "al",
+    "jazeera",
+    "news",
+    "says",
+    "say",
+    "iran",
+    "iranian",
+    "irans",
+]
+
+tokenizer = RegexTokenizer(
+    inputCol="clean_title", outputCol="raw_words", pattern=r"\W+"
+)
+stopwords = StopWordsRemover(
+    inputCol="raw_words", outputCol="words", stopWords=custom_stops
+)
+cv = CountVectorizer(inputCol="words", outputCol="tf", vocabSize=2000, minDF=3)
+
+featurizer = Pipeline(stages=[tokenizer, stopwords, cv]).fit(ml_df)
+featurized_df = featurizer.transform(ml_df)
+lda_vocab = featurizer.stages[2].vocabulary
+
+# 2. Tune docConcentration (alpha) and topicConcentration (beta) for short news headlines
+lda = LDA(
+    k=5,
+    maxIter=50,
+    featuresCol="tf",
+    docConcentration=[0.1] * 5,
+    topicConcentration=0.05,
+    seed=42,
+)
+lda_model = lda.fit(featurized_df)
+
+# 3. Print top 8 keywords per topic
+for row in lda_model.describeTopics(maxTermsPerTopic=8).collect():
+    terms = [lda_vocab[idx] for idx in row["termIndices"]]
+    print(f"Topic {row['topic']}: {', '.join(terms)}")
+
+# 4. Recompute average topic distribution by source
+topic_dists = lda_model.transform(featurized_df)
+
+
+@F.udf("array&lt;double&gt;")
+def vec_to_array(v):
+    return v.toArray().tolist()
+
+
+topic_cols = [
+    F.round(F.avg(F.col("topic_arr")[i]), 4).alias(f"Topic_{i}")
+    for i in range(5)
+]
+topic_by_source = (
+    topic_dists.withColumn("topic_arr", vec_to_array("topicDistribution"))
+    .groupBy("source")
+    .agg(*topic_cols)
+)
+
+topic_by_source.show(truncate=False)</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>Topic 0: escalation, allies, next, president, raisi, syria, russia, conflict
+Topic 1: trump, opinion, warns, nuclear, talks, strikes, gulf, change
+Topic 2: published, 2024, 2025, attacks, campaign, officials, israeli, targets
+Topic 3: sanctions, snapback, hormuz, russia, negotiations, china, know, threat
+Topic 4: us, war, israel, u, trump, new, strikes, military</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 203:&gt;                                                        (0 + 1) / 1]</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+------------------+-------+-------+-------+-------+-------+
+|source            |Topic_0|Topic_1|Topic_2|Topic_3|Topic_4|
++------------------+-------+-------+-------+-------+-------+
+|The New York Times|0.0602 |0.2282 |0.2642 |0.0339 |0.3841 |
+|Al Jazeera        |0.1157 |0.1696 |0.0444 |0.0865 |0.5399 |
++------------------+-------+-------+-------+-------+-------+
+</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+                                                                                </code></pre>
+</div>
+</div></div>
+<div id="47c8c84c" class="cell markdown">
+<p>The numbers above are the percentage(%) of the total number of articles written by these news sources that fall into each of these categories for each category</p>
+<p>Topic 2: published, 2024, 2025, attacks, israeli, leaders, trump, campaign - NYT published 153.71% more articles about this topic area than Al Jazeera</p>
+<p>Topic 3: sanctions, russia, snapback, escalation, next, china, syria, nuclear - Al Jazeera published 101.60% more articles about this topic area than NYT</p>
+<p>Test whether Iran news coverage and sentiment lead or lag ACLED conflict events:</p>
+<p>Testing count of articles:</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="b840ccf9" class="cell" data-execution_count="11">
+<pre><code>import matplotlib.pyplot as plt
+from statsmodels.tsa.stattools import grangercausalitytests
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from statsmodels.tsa.stattools import grangercausalitytests
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+# 1. Aggregate weekly Middle East ACLED events &amp; fatalities in PySpark (filtered to your news window)
+acled_weekly_spark = (
+    df.filter(
+        (F.col("region") == "Middle East")
+        &amp; (F.col("event_date") &gt;= "2023-10-01")
+        &amp; (F.col("event_date") &lt;= "2026-11-30")
+    )
+    .withColumn("week", F.to_date(F.date_trunc("week", F.col("event_date"))))
+    .groupBy("week")
+    .agg(
+        F.count("*").alias("acled_events"),
+        F.sum("fatalities").alias("acled_fatalities"),
+    )
+)
+
+# 2. Aggregate weekly Iran headline count &amp; VADER sentiment in PySpark
+analyzer = SentimentIntensityAnalyzer()
+
+
+@F.udf(returnType=T.DoubleType())
+def get_vader_compound(text):
+    return float(analyzer.polarity_scores(text)["compound"]) if text else 0.0
+
+
+clean_date_str = F.regexp_replace(
+    F.regexp_replace(F.col("published_at"), r"^[A-Za-z]+,\s*", ""),
+    r"\s+[A-Za-z0-9+-]+$",
+    "",
+)
+
+news_weekly_spark = (
+    iran_headlines_spark.withColumn(
+        "published_ts", F.to_timestamp(clean_date_str, "d MMM yyyy HH:mm:ss")
+    )
+    .withColumn("week", F.to_date(F.date_trunc("week", F.col("published_ts"))))
+    .withColumn(
+        "clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", "")
+    )
+    .withColumn("sentiment", get_vader_compound(F.col("clean_title")))
+    .groupBy("week")
+    .agg(
+        F.count("*").alias("headline_count"),
+        F.avg("sentiment").alias("avg_sentiment"),
+    )
+)
+
+# 3. Join both weekly time series in PySpark and convert to Pandas
+joined_df = (
+    acled_weekly_spark.join(news_weekly_spark, on="week", how="inner")
+    .orderBy("week")
+    .toPandas()
+)
+
+joined_df["week"] = pd.to_datetime(joined_df["week"])
+joined_df = joined_df.set_index("week").asfreq("W-MON").ffill()
+
+# 4. Cross-Correlation Function (CCF) across lags -6 to +6 weeks
+lags = range(-6, 7)
+corrs = [
+    joined_df["acled_events"].corr(joined_df["headline_count"].shift(lag))
+    for lag in lags
+]
+
+plt.figure(figsize=(10, 5))
+plt.bar(lags, corrs, color="steelblue", alpha=0.85)
+plt.axhline(0, color="black", linewidth=1)
+plt.axvline(0, color="red", linestyle="--", alpha=0.7)
+plt.title(
+    "Lead-Lag Cross-Correlation: Weekly Iran Headlines vs. Middle East ACLED Events"
+)
+plt.xlabel(
+    "Lag in Weeks (Negative = Headlines Lead Events | Positive = Events Lead Headlines)"
+)
+plt.ylabel("Pearson Correlation")
+plt.xticks(lags)
+plt.grid(True, axis="y", alpha=0.4)
+plt.tight_layout()
+plt.savefig("lead_lag_cross_correlation.png", dpi=300)
+plt.show()
+
+# 5. Granger Causality Test (Use first differences to ensure stationarity)
+diff_df = joined_df[["acled_events", "headline_count"]].diff().dropna()
+
+print("=== Test A: Do Iran Headlines Granger-Cause ACLED Events? ===")
+grangercausalitytests(diff_df[["acled_events", "headline_count"]], maxlag=4)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause Iran Headlines? ===")
+grangercausalitytests(diff_df[["headline_count", "acled_events"]], maxlag=4)</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 206:==============&gt;                                          (1 + 2) / 4]
+
+[Stage 206:====&gt;            (1 + 2) / 4][Stage 207:&gt;                (0 + 0) / 1]
+
+[Stage 206:============&gt;    (3 + 1) / 4][Stage 207:&gt;                (0 + 1) / 1]
+
+[Stage 207:&gt;                                                        (0 + 1) / 1]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-12-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8"><img src="eda_files/figure-html/cell-12-output-2.png" width="952" height="470" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Test A: Do Iran Headlines Granger-Cause ACLED Events? ===
+
+=== Test B: Do ACLED Events Granger-Cause Iran Headlines? ===</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>{np.int64(1): ({'ssr_ftest': (np.float64(9.06692814788912),
+    np.float64(0.003334359244122443),
+    np.float64(95.0),
+    np.int64(1)),
+   'ssr_chi2test': (np.float64(9.353252194664567),
+    np.float64(0.0022259013584870853),
+    np.int64(1)),
+   'lrtest': (np.float64(8.93341936325578),
+    np.float64(0.002799996695862228),
+    np.int64(1)),
+   'params_ftest': (np.float64(9.066928147889161),
+    np.float64(0.003334359244122375),
+    np.float64(95.0),
+    1.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e9825a210&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e9825a1d0&gt;,
+   array([[0., 1., 0.]])]),
+ np.int64(2): ({'ssr_ftest': (np.float64(5.217993427792171),
+    np.float64(0.0071354685148217155),
+    np.float64(92.0),
+    np.int64(2)),
+   'ssr_chi2test': (np.float64(11.003160054257405),
+    np.float64(0.00408031932732011),
+    np.int64(2)),
+   'lrtest': (np.float64(10.422602271578853),
+    np.float64(0.005454571929713234),
+    np.int64(2)),
+   'params_ftest': (np.float64(5.217993427792173),
+    np.float64(0.007135468514821696),
+    np.float64(92.0),
+    2.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e978d6450&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e978a8a90&gt;,
+   array([[0., 0., 1., 0., 0.],
+          [0., 0., 0., 1., 0.]])]),
+ np.int64(3): ({'ssr_ftest': (np.float64(3.3117778076560747),
+    np.float64(0.02364103768126147),
+    np.float64(89.0),
+    np.int64(3)),
+   'ssr_chi2test': (np.float64(10.716764141628646),
+    np.float64(0.013360304733673575),
+    np.int64(3)),
+   'lrtest': (np.float64(10.159686645893771),
+    np.float64(0.017256390555965187),
+    np.int64(3)),
+   'params_ftest': (np.float64(3.3117778076560556),
+    np.float64(0.023641037681262012),
+    np.float64(89.0),
+    3.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e97735fd0&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e977f0c10&gt;,
+   array([[0., 0., 0., 1., 0., 0., 0.],
+          [0., 0., 0., 0., 1., 0., 0.],
+          [0., 0., 0., 0., 0., 1., 0.]])]),
+ np.int64(4): ({'ssr_ftest': (np.float64(2.7854487419459937),
+    np.float64(0.03148955899188709),
+    np.float64(86.0),
+    np.int64(4)),
+   'ssr_chi2test': (np.float64(12.307796766738113),
+    np.float64(0.015203327709981692),
+    np.int64(4)),
+   'lrtest': (np.float64(11.573319771407),
+    np.float64(0.020822919875482203),
+    np.int64(4)),
+   'params_ftest': (np.float64(2.7854487419459995),
+    np.float64(0.0314895589918868),
+    np.float64(86.0),
+    4.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e9773d650&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e9773ed50&gt;,
+   array([[0., 0., 0., 0., 1., 0., 0., 0., 0.],
+          [0., 0., 0., 0., 0., 1., 0., 0., 0.],
+          [0., 0., 0., 0., 0., 0., 1., 0., 0.],
+          [0., 0., 0., 0., 0., 0., 0., 1., 0.]])])}</code></pre>
+</div>
+</div></div>
+<div id="fb8c4b29" class="cell markdown">
+<p>The count of news headlines rise before ACLED event counts spike, indicating an increase of reporting preceding ACLED events, but not necessarily after.</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="acf8fd39" class="cell" data-execution_count="12">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import contextlib
+import io
+from statsmodels.tsa.stattools import grangercausalitytests
+
+
+def print_granger_summary(data, target, predictor, maxlag=4):
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = grangercausalitytests(data[[target, predictor]], maxlag=maxlag)
+    for lag, out in res.items():
+        f_stat, p_val, df_denom, df_num = out[0]["ssr_ftest"]
+        sig = (
+            "*** (p &lt; 0.01)"
+            if p_val &lt; 0.01
+            else ("* (p &lt; 0.05)" if p_val &lt; 0.05 else "ns")
+        )
+        print(f"  Lag {lag}: F = {f_stat:6.3f}, p = {p_val:.4f}  {sig}")
+
+
+print("=== Test A: Do Iran Headlines Granger-Cause ACLED Events? ===")
+print_granger_summary(diff_df, target="acled_events", predictor="headline_count")
+
+print("\n=== Test B: Do ACLED Events Granger-Cause Iran Headlines? ===")
+print_granger_summary(diff_df, target="headline_count", predictor="acled_events")</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Test A: Do Iran Headlines Granger-Cause ACLED Events? ===
+  Lag 1: F =  0.064, p = 0.8013  ns
+  Lag 2: F =  0.182, p = 0.8336  ns
+  Lag 3: F =  0.576, p = 0.6325  ns
+  Lag 4: F =  0.323, p = 0.8619  ns
+
+=== Test B: Do ACLED Events Granger-Cause Iran Headlines? ===
+  Lag 1: F =  9.067, p = 0.0033  *** (p &lt; 0.01)
+  Lag 2: F =  5.218, p = 0.0071  *** (p &lt; 0.01)
+  Lag 3: F =  3.312, p = 0.0236  * (p &lt; 0.05)
+  Lag 4: F =  2.785, p = 0.0315  * (p &lt; 0.05)</code></pre>
+</div>
+</div></div>
+<div id="9d42d2f8" class="cell markdown">
+<p>Testing Sentiment</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="3309f974" class="cell" data-execution_count="13">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import matplotlib.pyplot as plt
+from statsmodels.tsa.stattools import grangercausalitytests
+
+# 1. Cross-Correlation Function (CCF) between ACLED events and VADER avg_sentiment (-6 to +6 weeks)
+lags = range(-6, 7)
+sentiment_corrs = [
+    joined_df["acled_events"].corr(joined_df["avg_sentiment"].shift(lag))
+    for lag in lags
+]
+
+plt.figure(figsize=(10, 5))
+plt.bar(lags, sentiment_corrs, color="darkorange", alpha=0.85)
+plt.axhline(0, color="black", linewidth=1)
+plt.axvline(0, color="red", linestyle="--", alpha=0.7)
+plt.title(
+    "Lead-Lag Cross-Correlation: Weekly VADER Sentiment vs. Middle East ACLED Events"
+)
+plt.xlabel(
+    "Lag in Weeks (Negative = Sentiment Leads Events | Positive = Events Lead Sentiment)"
+)
+plt.ylabel("Pearson Correlation")
+plt.xticks(lags)
+plt.grid(True, axis="y", alpha=0.4)
+plt.tight_layout()
+plt.savefig("lead_lag_sentiment_cross_correlation.png", dpi=300)
+plt.show()
+
+# 2. Granger Causality Tests using first differences (for stationarity)
+diff_sent_df = joined_df[["acled_events", "avg_sentiment"]].diff().dropna()
+
+print("=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===")
+grangercausalitytests(diff_sent_df[["acled_events", "avg_sentiment"]], maxlag=4)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===")
+grangercausalitytests(diff_sent_df[["avg_sentiment", "acled_events"]], maxlag=4)</code></pre>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-14-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9"><img src="eda_files/figure-html/cell-14-output-1.png" width="952" height="470" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===
+
+=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<pre><code>{np.int64(1): ({'ssr_ftest': (np.float64(1.3899352356408579),
+    np.float64(0.2413603741643145),
+    np.float64(95.0),
+    np.int64(1)),
+   'ssr_chi2test': (np.float64(1.4338279272926744),
+    np.float64(0.23114073327124537),
+    np.int64(1)),
+   'lrtest': (np.float64(1.423440033003999),
+    np.float64(0.2328380193980888),
+    np.int64(1)),
+   'params_ftest': (np.float64(1.389935235640837),
+    np.float64(0.241360374164318),
+    np.float64(95.0),
+    1.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e98191a50&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e98179dd0&gt;,
+   array([[0., 1., 0.]])]),
+ np.int64(2): ({'ssr_ftest': (np.float64(1.0851316115000536),
+    np.float64(0.3421416753485346),
+    np.float64(92.0),
+    np.int64(2)),
+   'ssr_chi2test': (np.float64(2.2882123112066344),
+    np.float64(0.3185084876178532),
+    np.int64(2)),
+   'lrtest': (np.float64(2.2616401328819506),
+    np.float64(0.32276845628103684),
+    np.int64(2)),
+   'params_ftest': (np.float64(1.0851316114998588),
+    np.float64(0.34214167534859974),
+    np.float64(92.0),
+    2.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e9772e310&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e98180210&gt;,
+   array([[0., 0., 1., 0., 0.],
+          [0., 0., 0., 1., 0.]])]),
+ np.int64(3): ({'ssr_ftest': (np.float64(0.7932015620669088),
+    np.float64(0.5008507982759351),
+    np.float64(89.0),
+    np.int64(3)),
+   'ssr_chi2test': (np.float64(2.5667646053401096),
+    np.float64(0.46334595435529446),
+    np.int64(3)),
+   'lrtest': (np.float64(2.533050273670881),
+    np.float64(0.4693477579822106),
+    np.int64(3)),
+   'params_ftest': (np.float64(0.7932015620667784),
+    np.float64(0.5008507982760071),
+    np.float64(89.0),
+    3.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e984614d0&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e982f0a50&gt;,
+   array([[0., 0., 0., 1., 0., 0., 0.],
+          [0., 0., 0., 0., 1., 0., 0.],
+          [0., 0., 0., 0., 0., 1., 0.]])]),
+ np.int64(4): ({'ssr_ftest': (np.float64(0.6529725825845125),
+    np.float64(0.6263475404489338),
+    np.float64(86.0),
+    np.int64(4)),
+   'ssr_chi2test': (np.float64(2.8852276904897067),
+    np.float64(0.5772123065068242),
+    np.int64(4)),
+   'lrtest': (np.float64(2.8422816990852766),
+    np.float64(0.584556408749086),
+    np.int64(4)),
+   'params_ftest': (np.float64(0.6529725825845673),
+    np.float64(0.6263475404488957),
+    np.float64(86.0),
+    4.0)},
+  [&lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e97804ad0&gt;,
+   &lt;statsmodels.regression.linear_model.RegressionResultsWrapper at 0x757e978079d0&gt;,
+   array([[0., 0., 0., 0., 1., 0., 0., 0., 0.],
+          [0., 0., 0., 0., 0., 1., 0., 0., 0.],
+          [0., 0., 0., 0., 0., 0., 1., 0., 0.],
+          [0., 0., 0., 0., 0., 0., 0., 1., 0.]])])}</code></pre>
+</div>
+</div></div>
+<div id="ba8f3b3f" class="cell markdown">
+<p>Middle East ACLED conflict events significantly Granger-cause Iran news headline volume across all four weekly lags (p &lt; 0.05), while Iran headlines do not Granger-cause ACLED events (p &gt; 0.63 at every lag).</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [14]:</pre></div><div id="66e98d01" class="cell" data-execution_count="14">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import contextlib
+import io
+from statsmodels.tsa.stattools import grangercausalitytests
+
+
+def print_granger_summary(data, target, predictor, maxlag=4):
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = grangercausalitytests(data[[target, predictor]], maxlag=maxlag)
+    for lag, out in res.items():
+        f_stat, p_val, df_denom, df_num = out[0]["ssr_ftest"]
+        sig = (
+            "*** (p &lt; 0.01)"
+            if p_val &lt; 0.01
+            else ("* (p &lt; 0.05)" if p_val &lt; 0.05 else "ns")
+        )
+        print(f"  Lag {lag}: F = {f_stat:6.3f}, p = {p_val:.4f}  {sig}")
+
+
+# Ensure first-differenced sentiment + ACLED DataFrame is ready
+diff_sent_df = joined_df[["acled_events", "avg_sentiment"]].diff().dropna()
+
+print("=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===")
+print_granger_summary(
+    diff_sent_df, target="acled_events", predictor="avg_sentiment"
+)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===")
+print_granger_summary(
+    diff_sent_df, target="avg_sentiment", predictor="acled_events"
+)</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===
+  Lag 1: F =  0.668, p = 0.4159  ns
+  Lag 2: F =  1.004, p = 0.3705  ns
+  Lag 3: F =  0.850, p = 0.4703  ns
+  Lag 4: F =  0.966, p = 0.4303  ns
+
+=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===
+  Lag 1: F =  1.390, p = 0.2414  ns
+  Lag 2: F =  1.085, p = 0.3421  ns
+  Lag 3: F =  0.793, p = 0.5009  ns
+  Lag 4: F =  0.653, p = 0.6263  ns</code></pre>
+</div>
+</div></div>
+<div id="cf8334a9" class="cell markdown">
+<p>statistically significant - ACLED → Headlines (Volume)</p>
+<p>Not statistically significant: - Headlines → ACLED - Sentiment → ACLED - ACLED → Sentiment (Tone)</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [15]:</pre></div><div id="e343ceaa" class="cell" data-execution_count="15">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import contextlib
+import io
+from statsmodels.tsa.stattools import grangercausalitytests
+
+
+def print_granger_summary(data, target, predictor, maxlag=4):
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = grangercausalitytests(data[[target, predictor]], maxlag=maxlag)
+    for lag, out in res.items():
+        f_stat, p_val, df_denom, df_num = out[0]["ssr_ftest"]
+        sig = (
+            "*** (p &lt; 0.01)"
+            if p_val &lt; 0.01
+            else ("* (p &lt; 0.05)" if p_val &lt; 0.05 else "ns")
+        )
+        print(f"  Lag {lag}: F = {f_stat:6.3f}, p = {p_val:.4f}  {sig}")
+
+
+# Ensure first-differenced sentiment + ACLED DataFrame is ready
+diff_sent_df = joined_df[["acled_events", "avg_sentiment"]].diff().dropna()
+
+print("=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===")
+print_granger_summary(
+    diff_sent_df, target="acled_events", predictor="avg_sentiment"
+)
+
+print("\n=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===")
+print_granger_summary(
+    diff_sent_df, target="avg_sentiment", predictor="acled_events"
+)</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Test A: Does VADER Sentiment Granger-Cause ACLED Events? ===
+  Lag 1: F =  0.668, p = 0.4159  ns
+  Lag 2: F =  1.004, p = 0.3705  ns
+  Lag 3: F =  0.850, p = 0.4703  ns
+  Lag 4: F =  0.966, p = 0.4303  ns
+
+=== Test B: Do ACLED Events Granger-Cause VADER Sentiment? ===
+  Lag 1: F =  1.390, p = 0.2414  ns
+  Lag 2: F =  1.085, p = 0.3421  ns
+  Lag 3: F =  0.793, p = 0.5009  ns
+  Lag 4: F =  0.653, p = 0.6263  ns</code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [16]:</pre></div><div id="2d3cc81a" class="cell" data-execution_count="16">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# 1. Get the top 10 most active 'actor1' groups in the Middle East ACLED dataset (Oct 2023 - Nov 2026)
+top_actors_rows = (
+    df.filter(
+        (F.col("region") == "Middle East")
+        &amp; (F.col("event_date") &gt;= "2023-10-01")
+        &amp; (F.col("event_date") &lt;= "2026-11-30")
+        &amp; F.col("actor1").isNotNull()
+    )
+    .groupBy("actor1")
+    .count()
+    .orderBy(F.desc("count"))
+    .limit(10)
+    .collect()
+)
+
+top_actors = [row["actor1"] for row in top_actors_rows]
+print("Top 10 ACLED actor1 groups:", top_actors)
+
+# 2. Map short search keywords for each ACLED actor1 so headlines match cleanly
+# (ACLED uses formal names like 'Military Forces of Israel (2022-)' that don't appear verbatim in news)
+actor_keyword_map = {
+    "Military Forces of Israel (2022-)": r"\bisrael|idf|israeli\b",
+    "Military Forces of Iran (1989-)": r"\biran|iranian|irgc|revolutionary guard\b",
+    "Hezbollah": r"\bhezbollah\b",
+    "Hamas": r"\bhamas\b",
+    "Military Forces of the United States": r"\bu\.?s\.?\b|\bamerican|pentagon|biden|trump\b",
+    "Military Forces of Syria (2000-2024)": r"\bsyria|syrian|assad\b",
+    "Islamic State (IS)": r"\bisis|islamic state|isil\b",
+    "Unidentified Armed Group (Syria)": r"\bmilitia|armed group\b",
+}
+
+# 3. Clean headlines for AP News &amp; Al Jazeera and match actor mentions in PySpark
+selected_sources = ["The New York Times", "Al Jazeera"]
+
+news_clean = (
+    iran_headlines_spark.withColumn("source", F.trim(F.col("source")))
+    .filter(F.col("source").isin(selected_sources))
+    .withColumn("clean_title", F.regexp_replace(F.col("title"), r"\s+-\s+[^-]+$", ""))
+    .withColumn("title_lower", F.lower(F.col("clean_title")))
+)
+
+# Build a cross-match DataFrame counting mentions of each actor per news source
+actor_mention_dfs = []
+for actor_label, pattern in actor_keyword_map.items():
+    matched = (
+        news_clean.filter(F.col("title_lower").rlike(pattern))
+        .groupBy("source")
+        .count()
+        .withColumn("actor1", F.lit(actor_label))
+    )
+    actor_mention_dfs.append(matched)
+
+# Union all actor counts together
+from functools import reduce
+from pyspark.sql import DataFrame
+
+actor_vs_source_spark = reduce(DataFrame.unionByName, actor_mention_dfs)
+actor_vs_source_pd = actor_vs_source_spark.toPandas()
+
+# Sort actors by total headline mentions
+actor_order = (
+    actor_vs_source_pd.groupby("actor1")["count"]
+    .sum()
+    .sort_values(ascending=False)
+    .index
+)
+
+# 4. Plot horizontal grouped bar chart comparing AP News vs. Al Jazeera per ACLED actor1
+plt.figure(figsize=(12, 7))
+sns.barplot(
+    data=actor_vs_source_pd,
+    y="actor1",
+    x="count",
+    hue="source",
+    order=actor_order,
+    palette="Set2",
+)
+
+plt.title("ACLED Top Actors (actor1) Mentioned in The New York Times vs. Al Jazeera Headlines")
+plt.xlabel("Headline Mention Count")
+plt.ylabel("ACLED Primary Actor (actor1)")
+plt.legend(title="News Source")
+plt.grid(True, axis="x", alpha=0.5)
+plt.tight_layout()
+
+plt.savefig("actor1_vs_news_source.png", dpi=300)
+plt.show()</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 217:==============&gt;                                          (1 + 2) / 4]
+
+[Stage 217:============================&gt;                            (2 + 2) / 4]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Top 10 ACLED actor1 groups: ['Military Forces of Israel (2022-)', 'Protesters (Yemen)', 'Protesters (Turkey)', 'Military Forces of Turkey (2016-)', 'Protesters (Iran)', 'Rioters (Palestine)', 'Military Forces of Yemen (2017-) Houthi', 'Hezbollah', 'Unidentified Armed Group (Syria)', 'Military Forces of Syria (2000-2024)']</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-17-output-3.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10"><img src="eda_files/figure-html/cell-17-output-3.png" width="1156" height="662" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [17]:</pre></div><div id="751af524" class="cell" data-execution_count="17">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+from functools import reduce
+from pyspark.sql import DataFrame
+
+news_actor_event_dfs = []
+for actor_label, pattern in actor_keyword_map.items():
+    matched = (
+        headlines_enriched.filter(F.col("title_lower").rlike(pattern))
+        .groupBy("source", "event_type")
+        .agg(
+            F.count("*").alias("headline_count"),
+            F.round(F.avg("sentiment_score"), 3).alias("avg_sentiment"),
+        )
+        .withColumn("actor1", F.lit(actor_label))
+    )
+    news_actor_event_dfs.append(matched)
+
+news_actor_event_spark = reduce(DataFrame.unionByName, news_actor_event_dfs)
+news_actor_event_spark.orderBy("actor1", F.desc("headline_count")).show(20, truncate=False)</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 235:&gt;                                                        (0 + 1) / 1]
+
+[Stage 236:&gt;                                                        (0 + 1) / 1]
+
+[Stage 236:&gt;                (0 + 1) / 1][Stage 237:&gt;                (0 + 1) / 1]
+
+[Stage 237:&gt;                (0 + 1) / 1][Stage 238:&gt;                (0 + 1) / 1]
+
+[Stage 238:&gt;                (0 + 1) / 1][Stage 239:&gt;                (0 + 1) / 1]
+
+[Stage 238:&gt;  (0 + 1) / 1][Stage 239:&gt;  (0 + 1) / 1][Stage 240:&gt;  (0 + 0) / 1]
+
+[Stage 239:&gt;                (0 + 1) / 1][Stage 240:&gt;                (0 + 1) / 1]
+
+[Stage 240:&gt;                (0 + 1) / 1][Stage 241:&gt;                (0 + 1) / 1]
+
+[Stage 241:&gt;                (0 + 1) / 1][Stage 242:&gt;                (0 + 1) / 1]
+26/12/11 22:32:04 WARN DAGScheduler: Broadcasting large task binary with size 1006.9 KiB</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+------------------+--------------------------+--------------+-------------+---------------------------------+
+|source            |event_type                |headline_count|avg_sentiment|actor1                           |
++------------------+--------------------------+--------------+-------------+---------------------------------+
+|The New York Times|Battles                   |1             |-0.599       |Hamas                            |
+|Al Jazeera        |Protests                  |1             |0.0          |Hamas                            |
+|Al Jazeera        |Explosions/Remote violence|1             |-0.7         |Hamas                            |
+|Al Jazeera        |Protests                  |1             |0.0          |Hezbollah                        |
+|Al Jazeera        |Explosions/Remote violence|32            |-0.484       |Military Forces of Iran (1989-)  |
+|Al Jazeera        |Battles                   |25            |-0.428       |Military Forces of Iran (1989-)  |
+|The New York Times|Battles                   |20            |-0.458       |Military Forces of Iran (1989-)  |
+|The New York Times|Explosions/Remote violence|19            |-0.24        |Military Forces of Iran (1989-)  |
+|The New York Times|Other / General Coverage  |18            |-0.214       |Military Forces of Iran (1989-)  |
+|Al Jazeera        |Other / General Coverage  |15            |-0.132       |Military Forces of Iran (1989-)  |
+|Al Jazeera        |Strategic developments    |13            |-0.093       |Military Forces of Iran (1989-)  |
+|The New York Times|Strategic developments    |4             |-0.142       |Military Forces of Iran (1989-)  |
+|Al Jazeera        |Protests                  |3             |-0.034       |Military Forces of Iran (1989-)  |
+|The New York Times|Protests                  |2             |0.0          |Military Forces of Iran (1989-)  |
+|Al Jazeera        |Violence against civilians|1             |-0.802       |Military Forces of Iran (1989-)  |
+|The New York Times|Explosions/Remote violence|10            |-0.329       |Military Forces of Israel (2022-)|
+|Al Jazeera        |Battles                   |10            |-0.417       |Military Forces of Israel (2022-)|
+|Al Jazeera        |Explosions/Remote violence|9             |-0.575       |Military Forces of Israel (2022-)|
+|The New York Times|Other / General Coverage  |2             |-0.04        |Military Forces of Israel (2022-)|
+|The New York Times|Battles                   |1             |-0.296       |Military Forces of Israel (2022-)|
++------------------+--------------------------+--------------+-------------+---------------------------------+
+only showing top 20 rows
+</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+                                                                                </code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [18]:</pre></div><div id="47c82551" class="cell" data-execution_count="18">
+<pre><code>from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# 1. Convert your PySpark union DataFrame to Pandas
+news_actor_pd = news_actor_event_spark.toPandas()
+
+# Ensure consistent row (actor1) and column (event_type) ordering across both subplots
+actor_order = (
+    news_actor_pd.groupby("actor1")["headline_count"]
+    .sum()
+    .sort_values(ascending=False)
+    .index.tolist()
+)
+event_order = sorted(news_actor_pd["event_type"].unique().tolist())
+
+# 2. Plot side-by-side heatmaps (AP News vs. Al Jazeera)
+sources = ["The New York Times", "Al Jazeera"]
+fig, axes = plt.subplots(
+    nrows=1, ncols=2, figsize=(18, 8), sharey=True
+)
+
+for ax, src in zip(axes, sources):
+    subset = news_actor_pd[news_actor_pd["source"] == src]
+    matrix = (
+        subset.pivot(
+            index="actor1", columns="event_type", values="headline_count"
+        )
+        .reindex(index=actor_order, columns=event_order)
+        .fillna(0)
+    )
+
+    sns.heatmap(
+        matrix,
+        annot=True,
+        fmt=".0f",
+        cmap="YlGnBu",
+        linewidths=0.5,
+        cbar_kws={"label": "Headline Count"},
+        ax=ax,
+    )
+    ax.set_title(f"{src}: Actor Mentions by Mapped Event Type")
+    ax.set_xlabel("Mapped Event Type")
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=30, ha="right")
+    ax.set_ylabel("ACLED Primary Actor (actor1)" if ax == axes[0] else "")
+
+plt.suptitle(
+    "News Framing Comparison: ACLED Primary Actors (actor1) vs. Event Type",
+    fontsize=14,
+    y=1.02,
+)
+plt.tight_layout()
+plt.savefig("news_actor1_vs_event_type.png", dpi=300, bbox_inches="tight")
+plt.show()</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 251:&gt;                                                        (0 + 1) / 1]
+
+[Stage 252:&gt;                                                        (0 + 1) / 1]
+
+[Stage 253:&gt;                (0 + 1) / 1][Stage 254:&gt;                (0 + 1) / 1]
+
+[Stage 254:&gt;                (0 + 1) / 1][Stage 255:&gt;                (0 + 1) / 1]
+
+[Stage 255:&gt;  (0 + 1) / 1][Stage 256:&gt;  (0 + 1) / 1][Stage 257:&gt;  (0 + 0) / 1]
+
+[Stage 255:&gt;                (0 + 1) / 1][Stage 257:&gt;                (0 + 1) / 1]
+26/12/11 22:32:06 WARN DAGScheduler: Broadcasting large task binary with size 1004.8 KiB
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-19-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11"><img src="eda_files/figure-html/cell-19-output-2.png" width="1701" height="791" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [19]:</pre></div><div id="8876055c" class="cell" data-execution_count="19">
+<pre><code>import matplotlib.pyplot as plt
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+import seaborn as sns
+
+# 1. Identify top 10 Middle East actor1 groups (Oct 2023 - Nov 2026)
+me_acled = df.filter(
+    (F.col("region") == "Middle East")
+    &amp; (F.col("event_date") &gt;= "2023-10-01")
+    &amp; (F.col("event_date") &lt;= "2026-11-30")
+    &amp; F.col("actor1").isNotNull()
+)
+
+top_10_actors = [
+    row["actor1"]
+    for row in me_acled.groupBy("actor1")
+    .count()
+    .orderBy(F.desc("count"))
+    .limit(10)
+    .collect()
+]
+
+# 2. Group by actor1 and event_type in PySpark
+actor_event_spark = (
+    me_acled.filter(F.col("actor1").isin(top_10_actors))
+    .groupBy("actor1", "event_type")
+    .count()
+)
+
+# 3. Pivot into a 2D matrix in Pandas and plot heatmap
+actor_event_matrix = (
+    actor_event_spark.toPandas()
+    .pivot(index="actor1", columns="event_type", values="count")
+    .fillna(0)
+)
+
+# Sort rows from highest total events to lowest
+actor_event_matrix = actor_event_matrix.loc[
+    actor_event_matrix.sum(axis=1).sort_values(ascending=False).index
+]
+
+plt.figure(figsize=(13, 8))
+sns.heatmap(
+    actor_event_matrix,
+    annot=True,
+    fmt=".0f",
+    cmap="YlOrRd",
+    linewidths=0.5,
+    cbar_kws={"label": "ACLED Event Count"},
+)
+
+plt.title("Middle East ACLED Events: Top 10 Primary Actors (actor1) vs. Event Type")
+plt.xlabel("Event Type")
+plt.ylabel("Primary Actor (actor1)")
+plt.xticks(rotation=30, ha="right")
+plt.yticks(rotation=0)
+plt.tight_layout()
+
+plt.savefig("acled_actor1_vs_event_type.png", dpi=300)
+plt.show()</code></pre>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+[Stage 265:==============&gt;                                          (1 + 2) / 4]
+
+                                                                                
+
+[Stage 268:==============&gt;                                          (1 + 2) / 4]
+
+                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="">
+<figure class="figure">
+<p class=""><a href="eda_files/figure-html/cell-20-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12"><img src="eda_files/figure-html/cell-20-output-2.png" width="1213" height="762" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div></div>
+     </main>
+<!-- /main column -->  <script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>  </div> <!-- /content -->  <script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script> 
+  
+</body></html>
